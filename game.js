@@ -108,9 +108,11 @@ const goalSets = {
 };
 const trailStyles = ["paper", "pollen", "spark", "ribbon", "echo", "crown", "bloom-wake"];
 const saved = loadSave();
+// Release builds never collect or persist playtest diagnostics. Keep the developer harness independent.
+const playtestEnabled = window.OrbitRelease !== true;
 const goalCycle = saved.goalCycle || { survival: 0, skill: 0, journey: 0 };
 const initialGoals = saved.goals || Object.keys(goalSets).map((category) => makeGoal(category, goalCycle[category]));
-const initialStats = saved.stats || { sessions: 0, runs: 0, totalMs: 0, longestMs: 0, deaths: { gate: 0, hazard: 0 }, acts: [0,0,0], guardians: 0, goals: 0, dates: [] };
+const initialStats = (playtestEnabled && saved.stats) || { sessions: 0, runs: 0, totalMs: 0, longestMs: saved.achievements?.survived100 ? 100000 : saved.achievements?.survived60 ? 60000 : Math.min(100000, Number(saved.stats?.longestMs) || 0), deaths: { gate: 0, hazard: 0 }, acts: [0,0,0], guardians: 0, goals: 0, dates: [] };
 const savedCampaign=saved.campaign||{},completedCampaign=Array.isArray(savedCampaign.completed)?savedCampaign.completed:[];
 const bloomCompleted=campaignLevels.filter(level=>level.biome==="bloom"&&completedCampaign.includes(level.id));
 const emberCompleted=campaignLevels.filter(level=>level.biome==="ember"&&completedCampaign.includes(level.id));
@@ -184,9 +186,11 @@ let rewardChapterComplete = false;
 let starTally = null;
 
 const today = new Date().toISOString().slice(0, 10);
-state.stats.sessions += 1;
-if (!state.stats.dates.includes(today)) state.stats.dates.push(today);
-state.stats.dates = state.stats.dates.slice(-14);
+if (playtestEnabled) {
+  state.stats.sessions += 1;
+  if (!state.stats.dates.includes(today)) state.stats.dates.push(today);
+  state.stats.dates = state.stats.dates.slice(-14);
+}
 
 function loadSave() {
   try { return JSON.parse(localStorage.getItem("orbit-shift-save") || "{}"); }
@@ -200,7 +204,8 @@ function save() {
     best: state.best, bestStreak: state.bestStreak, unlocked: state.unlocked,
     selected: state.selected, stars: state.stars, ownedRiders: state.ownedRiders, selectedRider: state.selectedRider,
     goals: state.goals, goalCycle: state.goalCycle, goalsCompleted: state.goalsCompleted,
-    unlockedTrails: state.unlockedTrails, selectedTrail: state.selectedTrail, relics: state.relics, stats: state.stats,
+    unlockedTrails: state.unlockedTrails, selectedTrail: state.selectedTrail, relics: state.relics,
+    ...(playtestEnabled ? { stats: state.stats } : { achievements: { survived60: state.stats.longestMs >= 60000, survived100: state.stats.longestMs >= 100000 } }),
     muted: state.muted, haptics: state.haptics, reducedEffects: state.reducedEffects, expressFold: state.expressFold, classicTurn: state.classicTurn, tutorialSeen: state.tutorialSeen,
     campaign: state.campaign, daily: state.daily, nightPostExtras: state.nightPostExtras, post: state.post,
   })); } catch {}
@@ -265,7 +270,7 @@ function startRun(runType = "endless", levelId = null) {
   state.runActMax = 0;
   state.runGoalRewards = [];
   state.runRewards = [];
-  if (runType !== "tutorial") state.stats.runs += 1;
+  if (playtestEnabled && runType !== "tutorial") state.stats.runs += 1;
   state.paused = false;
   player = { angle: -Math.PI / 2, direction: 1, flip: 0, glow: 0, fold: 0 };
   gates = [];
@@ -498,7 +503,7 @@ function beginCrash(cause = "gate") {
   }
   state.mode = "crash";
   ui.shell.classList.add("crashing");
-  state.stats.deaths[cause] = (state.stats.deaths[cause] || 0) + 1;
+  if (playtestEnabled) state.stats.deaths[cause] = (state.stats.deaths[cause] || 0) + 1;
   crashTimer = 0.82;
   shake = state.reducedEffects ? 3 : 14;
   flash = 0.8;
@@ -522,7 +527,7 @@ function finishRun() {
   state.best = Math.max(state.best, Math.floor(state.score));
   state.bestStreak = Math.max(state.bestStreak, state.runBestStreak);
   const runMs = Math.floor(state.elapsed * 1000);
-  state.stats.totalMs += runMs;
+  if (playtestEnabled) state.stats.totalMs += runMs;
   state.stats.longestMs = Math.max(state.stats.longestMs, runMs);
   updateGoals("survive", Math.floor(state.elapsed), true);
   let campaignRating = 0;
@@ -640,7 +645,7 @@ function finishPractice() {
   ui.shell.classList.remove("playing"); stopMusic(); updateHud();
 }
 
-function resumeRun() { ui.resumeOverlay.hidden = true; state.paused = false; holding = false; lastTime = performance.now(); }
+function resumeRun() { ui.resumeOverlay.hidden = true; state.paused = false; holding = false; lastTime = performance.now(); if (!state.muted) audio?.resume(); }
 
 function beginAwakening() {
   if(state.mode!=="run"||state.runType!=="campaign"||!state.levelComplete)return;
@@ -893,7 +898,7 @@ function updateJourney(force = false) {
   const act = phase.biome >= 0 ? phase.biome : Math.floor((state.elapsed - 103) / 24) % 3;
   if (!phase.guardian && !phase.transition && act + 1 > state.runActMax) {
     state.runActMax = act + 1;
-    state.stats.acts[act] = (state.stats.acts[act] || 0) + 1;
+    if (playtestEnabled) state.stats.acts[act] = (state.stats.acts[act] || 0) + 1;
     updateGoals("act", state.runActMax, true);
   }
   if (phase.transition) { gates = []; hazards = []; comets = []; nextGate = phase.end - state.elapsed + .2; }
@@ -907,7 +912,7 @@ function updateJourney(force = false) {
 }
 
 function completeGuardian(phase) {
-  state.stats.guardians += 1;
+  if (playtestEnabled) state.stats.guardians += 1;
   state.runStars += 10;
   updateGoals("guardian", 1);
   const relic = phase.id;
@@ -925,7 +930,7 @@ function updateGoals(kind, amount, absolute = false) {
     state.stars += goal.reward;
     state.runGoalStars += goal.reward;
     state.goalsCompleted += 1;
-    state.stats.goals += 1;
+    if (playtestEnabled) state.stats.goals += 1;
     state.runGoalRewards.push(`${goal.label} +${goal.reward} stars`);
     const goalTrails = trailStyles.filter(name => name !== "bloom-wake");
     const trailName = goalTrails[Math.min(state.goalsCompleted, goalTrails.length - 1)];
@@ -2309,6 +2314,7 @@ function updateHome() {
 
 // Night lanterns: consecutive days played (from stats.dates), one lantern per night, a parcel on the 7th.
 function playStreak() {
+  if (!playtestEnabled) return state.post?.count || 0;
   const days = new Set(state.stats.dates); let streak = 0;
   for (const day = new Date(); days.has(day.toISOString().slice(0, 10)); day.setDate(day.getDate() - 1)) streak += 1;
   return streak;
@@ -2539,7 +2545,7 @@ function initialPost() {
   const post = { held: 0, count: 0, last: null, moonAt: [], relitAt: [], parcels: 0, parcelFor: 0, best: 0, cards: {}, letters: 0, fevers: 0, delivered: 0, moonsUsed: 0, pages: [], gold: false, fx: "", ...(saved.post || {}) };
   if (!saved.post) {
     // Older saves: the string continues from the days already played; cleared islands' postcards arrive already read.
-    const days = new Set(state.stats.dates), key = offset => { const day = new Date(); day.setDate(day.getDate() - offset); return day.toISOString().slice(0, 10); };
+    const days = new Set(saved.stats?.dates || state.stats.dates), key = offset => { const day = new Date(); day.setDate(day.getDate() - offset); return day.toISOString().slice(0, 10); };
     let start = days.has(key(0)) ? 0 : days.has(key(1)) ? 1 : -1;
     if (start >= 0) { while (days.has(key(start + post.count))) post.count += 1; post.last = nightNumber() - start; post.best = post.count; }
     for (const id of state.campaign.completed) if (POSTCARDS.some(card => card.id === id)) post.cards[id] = { night: nightNumber(), read: true };
@@ -3004,8 +3010,8 @@ ui.skipTutorial.addEventListener("click", skipTutorial);
 ui.continueRewards.addEventListener("click", claimReward);
 ui.equipReward.addEventListener("click", equipCurrentReward);
 ui.rewardPreview.addEventListener("click",()=>{if(state.runRewards.length)renderRewardSeal((rewardIndex+1)%state.runRewards.length);});
-ui.showReport.addEventListener("click", () => { ui.report.textContent = reportText(); ui.report.hidden = !ui.report.hidden; ui.copyReport.hidden = ui.report.hidden; });
-ui.copyReport.addEventListener("click", async () => {
+ui.showReport?.addEventListener("click", () => { ui.report.textContent = reportText(); ui.report.hidden = !ui.report.hidden; ui.copyReport.hidden = ui.report.hidden; });
+ui.copyReport?.addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(reportText()); ui.copyReport.textContent = "Copied"; setTimeout(() => { ui.copyReport.textContent = "Copy summary"; }, 1200); }
   catch { ui.copyReport.textContent = "Copy unavailable"; }
 });
@@ -3025,12 +3031,7 @@ window.addEventListener("keydown", (event) => {
   }
 });
 document.addEventListener("visibilitychange", () => {
-  // Coming back mid-run waits for a tap instead of resuming instantly into a gate.
-  if (document.hidden) { state.paused = true; holding = false; audio?.suspend(); }
-  else {
-    lastTime = performance.now(); if (!state.muted) audio?.resume();
-    if (state.mode === "run") ui.resumeOverlay.hidden = false; else state.paused = false;
-  }
+  window.orbitSetAppActive?.(!document.hidden);
 });
 ui.resumeButton.addEventListener("click", resumeRun);
 ui.practiceGuardian.addEventListener("click", () => startPractice(state.levelId));
@@ -3039,10 +3040,41 @@ ui.openMail.addEventListener("click", () => { if (parcelReady()) showParcel(); e
 ui.pip.addEventListener("click", () => { const next = parcelReady() ? showParcel : openMailbag; if (!pipRig) { next(); return; } pipRig.react("tap"); setTimeout(() => { if (!ui.home.hidden) next(); }, 420); });
 ui.flyLetter.addEventListener("click", startDaily);
 ui.homeAscension.addEventListener("click", () => startRun("endless"));
-ui.shareLetter.addEventListener("click", () => sharePostcard(ui.shareLetter));
-ui.shareLetterMail.addEventListener("click", () => sharePostcard(ui.shareLetterMail));
+ui.shareLetter.addEventListener("click", () => window.orbitParentGate ? window.orbitParentGate(() => sharePostcard(ui.shareLetter)) : sharePostcard(ui.shareLetter));
+ui.shareLetterMail.addEventListener("click", () => window.orbitParentGate ? window.orbitParentGate(() => sharePostcard(ui.shareLetterMail)) : sharePostcard(ui.shareLetterMail));
 // Block page drag and pull-to-refresh, but let the Hangar plane grid and reward dots scroll.
-document.addEventListener("touchmove", (event) => { if (!event.target.closest?.(".rider-grid,.reward-choices")) event.preventDefault(); }, { passive: false });
+document.addEventListener("touchmove", (event) => { if (!event.target.closest?.(".rider-grid,.reward-choices,.settings,.release-dialog,.legal-frame")) event.preventDefault(); }, { passive: false });
+
+// The Android shell and desktop Escape share the same navigation and pause behavior.
+window.orbitHandleBack = () => {
+  if (window.orbitCloseDialog?.()) return;
+  if (!ui.parcelOverlay.hidden) { closeParcel(); return; }
+  if (!ui.lanternIntro.hidden) { ui.lanternIntro.hidden = true; return; }
+  if (!ui.lanternSheet.hidden) { ui.lanternSheet.hidden = true; return; }
+  if (!ui.rewardSeal.hidden) { claimReward(); return; }
+  if (state.mode === "run" || state.mode === "crash" || state.mode === "awakening") {
+    pressCancel(); state.paused = true; stopMusic(); audio?.suspend(); save();
+    window.orbitPauseDialog?.(resumeRun, () => {
+      awakening = null; guide = null; tutorialSession = null;
+      ui.shell.classList.remove("guided"); ui.tutorialPanel.hidden = true;
+      ui.guideIntro.hidden = true; ui.coach.hidden = true; ui.resumeOverlay.hidden = true;
+      state.paused = false; showScreen("home");
+    }, () => { lastTime = performance.now(); ui.resumeOverlay.hidden = false; });
+    return;
+  }
+  if (state.mode === "bloomChapter") { showScreen("campaign"); return; }
+  if (state.mode === "results") { showScreen("home"); return; }
+  if (state.mode !== "home") { showScreen("home"); return; }
+  window.orbitExitDialog?.();
+};
+window.orbitSetAppActive = active => {
+  if (!active) { pressCancel(); state.paused = true; stopMusic(); audio?.suspend(); save(); }
+  else {
+    lastTime = performance.now();
+    if (["run", "crash", "awakening"].includes(state.mode)) ui.resumeOverlay.hidden = false;
+    else state.paused = false;
+  }
+};
 
 resize();
 renderCosmetics();

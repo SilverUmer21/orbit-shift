@@ -1,7 +1,7 @@
 {
-  "appId": "com.silverumer.orbitshift",
+  "appId": "com.truckbuddiesllc.orbitshift",
   "appName": "Orbit Shift",
   "webDir": "www",
   "backgroundColor": "#0A1F24",
-  "android": { "allowMixedContent": false }
+  "android": { "allowMixedContent": false, "webContentsDebuggingEnabled": false }
 }

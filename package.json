@@ -1,6 +1,6 @@
 {
   "name": "orbit-shift",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Orbit Shift: one-tap paper orbit game (web + Android via Capacitor)",
   "scripts": {
@@ -8,13 +8,15 @@
     "android:sync": "npm run build:www && npx cap sync android",
     "android:open": "npx cap open android",
     "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug",
-    "android:aab": "npm run android:sync && cd android && ./gradlew bundleRelease"
+    "android:aab": "npm run android:sync && node scripts/require-signing.mjs && cd android && ./gradlew bundleRelease",
+    "android:release": "npm run android:sync && node scripts/require-signing.mjs && cd android && ./gradlew assembleRelease bundleRelease"
   },
   "dependencies": {
-    "@capacitor/android": "^7.0.0",
-    "@capacitor/core": "^7.0.0"
+    "@capacitor/android": "7.6.11",
+    "@capacitor/app": "7.1.2",
+    "@capacitor/core": "7.6.11"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.0.0"
+    "@capacitor/cli": "7.6.11"
   }
 }

@@ -371,3 +371,14 @@ Plane redesign (paper-plane set exists in `design/paper-night/svg/planes/`, not 
 - Any element given a CSS `display` in `remake.css` that is toggled with `hidden` needs an explicit `[hidden]{display:none}` rule.
 - The guided tutorial and tips only change `timeScale` inside `frame()`, never inside `update()`, and need a trusted touch (`liveTouch`, set from `event.isTrusted`), so the tests' direct `update()` calls and stubbed events never see slow motion or tips. The tests start the old practice through `startTutorial()` / `#replayTutorial`, so that path is kept.
 - `tests/ascension-timing.cjs` needs pointerdown to advance the practice tutorial on press, so `liftTurn()` excludes `runType === "tutorial"`.
+
+
+## Android release preparation — December 4, 2026
+
+Owner authorized an Android build and all launch preparation. Base: latest `complete-remake-orbit-shift` commit `89a1e6a`, ahead of main. Publisher TRUCK BUDDIES LLC; package `com.truckbuddiesllc.orbitshift`; support `Info@blitzedo.com`. Intended audience revised from 4+ to 9+ with owner authorization. This includes children: Families policies still apply. No ads, login, analytics or purchases.
+
+Added a Capacitor Android shell targeting API 36, original launcher icon, safe insets, Back/menu/pause/exit behavior, lifecycle pause, local privacy/terms/licenses, local save reset, and grown-up checks for email/sharing. Android backup is disabled and there is no network permission. Production `npm run build:www` excludes report controls and disables collection/persistence of playtest diagnostics. Existing diagnostics are erased on save; only reward milestones and actual progression remain. Developer source retains the playtest harness; original tests are unchanged.
+
+The owner already has a signing key and requested a test APK first. The APK uses a development certificate. The AAB is unsigned until the owner's existing upload key is supplied locally. No replacement production key was created. Test APKs cannot update installations signed with a different key. Public legal pages at blitzedo.vercel.app initially had a different email and only the BLITZEDO brand; consistent replacement content is included.
+
+Validation: original gameplay/progression suite at 390×844, 320×568, 430×932; added production save-migration and navigation tests; Android assembly and release lint. Browser rendering and real-device testing remain unverified because the available preview connection could not reach the workspace; no screenshots are claimed. Check on real Android before a store release. Special Delivery and Void remain deferred.

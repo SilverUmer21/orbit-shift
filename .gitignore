@@ -2,3 +2,10 @@ trailer/out/
 trailer/events.json
 node_modules/
 www/
+*.jks
+*.keystore
+*.p12
+*.apk
+*.aab
+signing-backup/
+release-output/
