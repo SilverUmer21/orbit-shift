@@ -8,7 +8,7 @@ Prepared December 4, 2026 from `complete-remake-orbit-shift` (`89a1e6a`).
 | Package | `com.truckbuddiesllc.orbitshift` |
 | Support | `Info@blitzedo.com` |
 | Version | 1.0.0 / code 1 |
-| Android | Minimum API 23; target/compile API 36 |
+| Android | Minimum API 24 (Android 7.0); target/compile API 36 |
 | Intended audience | 9+, including children aged 9–12; Families policies apply |
 | Model | Free; no ads, login, analytics or purchases |
 | Public privacy | https://blitzedo.vercel.app/privacy-policy |
