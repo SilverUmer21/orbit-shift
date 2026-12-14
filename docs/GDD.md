@@ -382,3 +382,27 @@ Added a Capacitor Android shell targeting API 36, original launcher icon, safe i
 The owner already has a signing key and requested a test APK first. The APK uses a development certificate. The AAB is unsigned until the owner's existing upload key is supplied locally. No replacement production key was created. Test APKs cannot update installations signed with a different key. Public legal pages at blitzedo.vercel.app initially had a different email and only the BLITZEDO brand; consistent replacement content is included.
 
 Validation: original gameplay/progression suite at 390×844, 320×568, 430×932; added production save-migration and navigation tests; Android assembly and release lint. Browser rendering and real-device testing remain unverified because the available preview connection could not reach the workspace; no screenshots are claimed. Check on real Android before a store release. Special Delivery and Void remain deferred.
+
+## Night Post flight review · December 12, 2026
+
+The first review covers Home → First Light → Results. Serve the repository root on port 3000 and visit /review.html. The default entry point and Android distribution retain the existing game. Selecting Original or Redesign loads a fresh game in memory with gameplay seed 991. Tonight's Letter keeps its own daily seed. Back restores the switcher after Full screen.
+
+- The courier keeps the original rig, with a new large folded cap, wing markings and face proportions. Pip opens Mailbag. Lanterns live in Tonight and Ascension lives in Islands. The original gliders and planet drawings remain intact.
+- The campaign shows progress and goals. Cream folds bound the gap, gold lines mark optional Perfect edges, and paired chevrons show where a rotating or clipped opening will land. Heat folds signal acceleration. Predicted angles use the same travel calculation as gate crossings.
+- In the review, Bloom schedules 7, 10, 12 and 14 gate events. The paired event in Crown of Petals still creates two rings. Previous final events could disappear at awakening before reaching the player. Tangled Orbit previously offered one extra pass at 320 compared with 390. Level durations and rating thresholds remain unchanged.
+- Returning home from a paused flight clears run graphics and objective counters. Guardian progress occupies its own row. Settings practice follows the selected turn gesture and adds a boost exercise when enabled.
+- Run python tests/night-flight.py with Playwright, Chromium and a local server on port 3000. It checks storage isolation, controls, planned routes, desktop-simulated phone dimensions, HUD visibility and gate arrival. Automated planning does not establish human difficulty or real Android performance.
+
+### Design references
+
+[Adjust 2026](https://www.adjust.com/resources/ebooks/mobile-app-trends-2026/) reports 19% growth in casual installs and 15% longer casual sessions in 2025. [Sensor Tower 2025](https://sensortower.com/blog/state-of-mobile-gaming-2025) reports 12% more game sessions in 2024. These category figures motivate testing replay comfort, with no prediction of retention for this game.
+
+The published features of [Alto’s Odyssey](https://apps.apple.com/us/app/altos-odyssey/id1182456409) and [Ordia](https://apps.apple.com/us/app/ordia/id1309000429) suggest preserving one-finger mastery. [Tiny Wings](https://apps.apple.com/us/app/tiny-wings/id417817520) and [Crossy Road](https://apps.apple.com/us/app/crossy-road/id924373886) informed the character-first opening. [Game Accessibility Guidelines](https://gameaccessibilityguidelines.com/full-list/) informed shape cues and practice. [Android accessibility](https://developer.android.com/guide/topics/ui/accessibility/apps) informed touch sizes.
+
+### Islands and music review
+
+[Monument Valley](https://apps.apple.com/us/app/monument-valley/id728293409) uses distinct silhouettes for each destination. Ordia keeps space around the route, while the Alto’s Odyssey screenshots use changes in light to separate scenes. The new map uses these principles with original folded landscapes. Home retains the postal outpost icon. On the map, Bloom grows a folded lotus around the crown, Ember has a solar furnace and basalt terraces, and Void has an eclipse eye framed by crystals. The separate Ascension button pairs the glider with an infinity trail, an endless-run label and the player’s best score. Void remains a preview. Explore appears inside each unlocked island’s tap area. Pip now has separate mitten poses. Home and chapter Play share a folded letter, and Retry carries a return arrow.
+
+Airmail is an original 48-second loop in 6/8. It begins after interaction, uses the existing sound setting and softens in menus. To regenerate it, run python scripts/airmail.py from the project root with NumPy, SciPy and FFmpeg installed. It writes the WAV one directory above the project and the compressed loop in night/.
+
+Before release, check tap comfort, music balance and legibility on a physical phone. The review leaves the production entry point and save data alone.

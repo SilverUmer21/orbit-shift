@@ -1,3 +1,7 @@
+const review = typeof OrbitReview === "undefined" ? null : OrbitReview;
+if (review && !review.isolated) throw new Error("Review requires disposable storage");
+const nightFlight = review?.redesign;
+let reviewRandom, homeGlider;
 const canvas = document.querySelector("#game");
 const ctx = canvas.getContext("2d");
 const ui = {
@@ -247,6 +251,7 @@ function startRun(runType = "endless", levelId = null) {
   state.mode = "run";
   state.runType = runType;
   state.levelId = levelId;
+  if (review) reviewRandom=seededRandom(991);
   state.levelComplete = false;
   holding = false; press = null; pressAnim = 0; springAnim = 0; hitStop = 0; stopWhoosh(); resetGuide(); state.practice = false; state.runLetters = 0; queuedReverse = false; graceCrash = null; realInput = false; ui.resumeOverlay.hidden = true; state.dailyRun = null; dailyRandom = null;
   state.runFragments = 0;
@@ -317,6 +322,10 @@ const tutorialSteps = [
 ];
 
 function startTutorial() {
+  if (nightFlight) {
+    tutorialSteps.length=4;
+    if (state.expressFold) tutorialSteps.push({kind:"boost",copy:"Hold to boost, then lift to glide"});
+  }
   startRun("tutorial");
   tutorialSession = { step: 0, elapsed: 0 };
   setupTutorialStep();
@@ -328,7 +337,7 @@ function setupTutorialStep() {
   session.elapsed = 0; gates = []; fragments = []; hazards = []; trail = []; particles = []; labels = [];
   const step = tutorialSteps[session.step];
   ui.tutorialPanel.hidden = false;
-  ui.tutorialStep.textContent = `Practice ${session.step + 1}/4`;
+  ui.tutorialStep.textContent = `Practice ${session.step + 1}/${tutorialSteps.length}`;
   ui.tutorialCopy.textContent = step.copy;
   if (step.kind === "pass" || step.kind === "perfect") {
     const travel = 150 / 80, opening = step.kind === "pass" ? 2.25 : 1.6;
@@ -376,6 +385,7 @@ function startGuided() {
 }
 function beginGuided() {
   if (guide?.stage !== "intro") return;
+  if (nightFlight) review.launch(ui.guidePip);
   guide.stage = "fly"; liveTouch = true; ui.guideIntro.hidden = true;
   beep(520, .08, "triangle"); beep(780, .12, "triangle"); vibrate(10);
 }
@@ -574,7 +584,11 @@ function finishRun() {
     ui.resultObjectives.innerHTML = level.objectives.map((objective,index)=>`<span class="${checks[index]?"done":""}" title="${objective}"><i aria-hidden="true">${resultStar}</i><small>${captions[index]}</small></span>`).join("");
     ui.resultStats.textContent = (state.levelComplete ? `Best flow x${Math.max(1,state.runBestStreak)}` : `Reached ${Math.floor(state.elapsed)} seconds`) + ` · ${state.runFragments} fragments`;
   }
-  setArcTitle(ui.resultTitle, state.dailyRun ? (state.dailyRun.scored ? "Letter delivered!" : "Practice") : state.runType === "campaign" ? (state.levelComplete ? "Level clear!" : "So close!") : state.best > oldBest ? "New record!" : "Orbit broken");
+  if (nightFlight && state.runType==="campaign") {
+    ui.resultStats.textContent = (state.best > oldBest ? "New best" : "Best "+state.best)
+      + " · " + (state.levelComplete ? "Flow ×"+Math.max(1,state.runBestStreak) : Math.floor(state.elapsed)+"s flown");
+  }
+  setArcTitle(ui.resultTitle, state.dailyRun ? (state.dailyRun.scored ? "Letter delivered!" : "Practice") : state.runType === "campaign" ? (state.levelComplete ? (nightFlight ? "Delivered!" : "Level clear!") : (nightFlight && state.elapsed < currentCampaignLevel().duration*.75 ? "Try again!" : "So close!")) : state.best > oldBest ? "New record!" : "Orbit broken");
   ui.resultEyebrow.textContent = state.dailyRun ? `Night ${state.dailyRun.night}` : state.runType === "campaign" ? currentCampaignLevel().name : "Ascension";
   ui.shareLetter.hidden = !state.dailyRun?.scored;
   const guardianPhase = state.runType === "campaign" ? currentCampaignLevel().phases.find(phase => phase.guardian) : null;
@@ -645,7 +659,7 @@ function finishPractice() {
   ui.shell.classList.remove("playing"); stopMusic(); updateHud();
 }
 
-function resumeRun() { ui.resumeOverlay.hidden = true; state.paused = false; holding = false; lastTime = performance.now(); if (!state.muted) audio?.resume(); }
+function resumeRun() { ui.resumeOverlay.hidden = true; state.paused = false; holding = false; lastTime = performance.now(); if (!state.muted) audio?.resume(); if (nightFlight) resumeScore(); }
 
 function beginAwakening() {
   if(state.mode!=="run"||state.runType!=="campaign"||!state.levelComplete)return;
@@ -962,7 +976,7 @@ function updateFold(delta) {
   if (before === 0 && player.fold > 0) { startWhoosh(); vibrate(8); }
   if (!tucked && before > .45 && springAnim === 0 && player.fold < before) { springAnim = 1; burst(playerPoint(), currentCosmetic().light, 8, 110, "paper"); stopWhoosh(); }
   if (!tucked && player.fold === 0) stopWhoosh();
-  if (player.fold > 0) state.score += delta * 6 * player.fold;
+  if (player.fold > 0 && state.runType !== "tutorial") state.score += delta * 6 * player.fold;
 }
 function pressHold() { if (state.mode === "run") { holdStart = performance.now(); holding = true; } }
 function releaseHold() { holding = false; }
@@ -972,7 +986,7 @@ function releaseHold() { holding = false; }
 // The practice tutorial keeps turn-on-touch: it has no boost to teach.
 const HOLD_DECIDE = .18;
 let press = null, pressAnim = 0, springAnim = 0, hitStop = 0;
-function liftTurn() { return state.expressFold && !state.classicTurn && state.runType !== "tutorial"; }
+function liftTurn() { return state.expressFold && !state.classicTurn && (nightFlight || state.runType !== "tutorial"); }
 function pressDown() {
   if (state.mode !== "run" || state.paused) return;
   if (guide?.stage === "intro") { beginGuided(); return; }
@@ -981,7 +995,7 @@ function pressDown() {
   vibrate(10); beep(1320, .018, "square");
 }
 function pressUp() {
-  const tap = press && !press.hold && state.mode === "run";
+  const tap = press && !press.hold && state.mode === "run" && (!nightFlight || performance.now()-press.start < HOLD_DECIDE*1000);
   press = null; releaseHold();
   if (tap) tapInput();
 }
@@ -1272,9 +1286,16 @@ function updateTutorial(delta) {
   const session = tutorialSession;
   if (!session) return;
   const stepIndex=session.step;
+  if (nightFlight) {
+    updateFold(delta);
+    if (tutorialSteps[stepIndex].kind==="boost") {
+      if (player.fold>.95) session.boosted=true;
+      if (session.boosted && player.fold===0) { advanceTutorial(); return; }
+    }
+  }
   session.elapsed += delta;
   const previousPlayer = playerPoint(), previousAngle = player.angle;
-  player.angle = normalize(player.angle + player.direction * orbitalTravel(session.elapsed - delta, delta));
+  player.angle = normalize(player.angle + player.direction * orbitalTravel(session.elapsed - delta, delta) * foldSpeed());
   player.flip = Math.max(0, player.flip - delta * 7);
   trail.unshift({ ...playerPoint(), life: 1 }); trail = trail.slice(0, 14);
   for (const point of trail) point.life -= delta * 1.9;
@@ -1283,7 +1304,7 @@ function updateTutorial(delta) {
     gate.radius -= gateDistance(gate, delta, ageBefore); gate.age = ageBefore + delta;
     if (!gate.resolved && gate.previousRadius > orbitRadius && gate.radius <= orbitRadius) {
       const travel = gateTravelTime(gate, gate.previousRadius - orbitRadius, ageBefore);
-      resolveGate(gate, normalize(previousAngle + player.direction * orbitalTravel(session.elapsed - delta, travel)), gapBefore);
+      resolveGate(gate, normalize(previousAngle + player.direction * orbitalTravel(session.elapsed - delta, travel) * foldSpeed()), gapBefore);
       if (!tutorialSession || tutorialSession !== session || session.step!==stepIndex || session.elapsed===0) return;
     }
   }
@@ -1456,10 +1477,15 @@ function draw() {
   const palette = currentCosmetic();
   ctx.save();
   ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+  if (nightFlight && state.mode === "home") {
+    homeGlider = review.home(time,palette);
+    ctx.restore();
+    return;
+  }
   drawBackground(time, palette);
-  if (state.runType === "campaign") drawBloomScenery(time, palette);
+  if (!nightFlight && state.runType === "campaign") drawBloomScenery(time, palette);
   drawJourneyTransition(time, palette);
-  drawPaperWaves(time, palette);
+  if (!nightFlight) drawPaperWaves(time, palette);
   const pull = 1 - .035 * player.fold;
   ctx.save(); if (pull < 1) { ctx.translate(cx, cy); ctx.scale(pull, pull); ctx.translate(-cx, -cy); }
   drawGates(time, palette);
@@ -1665,6 +1691,7 @@ function drawPaperWaves(time, palette) {
 
 function drawGates(time, palette) {
   for (const gate of gates) {
+    if (nightFlight) { review.drawGate(gate,time,palette); continue; }
     const alpha = gate.resolved ? 0.3 : Math.min(1, (orbitRadius + 210 - gate.radius) / 145 + 0.16);
     const colors = [palette.paper, palette.accent, palette.gold];
     const color = state.runType==="campaign"&&currentCampaignLevel().biome==="ember" ? gate.heat?palette.mid:palette.paper : colors[gate.palette];
@@ -1864,6 +1891,7 @@ function drawTrailPiece(target,id,x,y,size,angle,index) {
 
 function drawPlayer(time, palette) {
   const point = playerPoint();
+  if (nightFlight && review.launching(point, time, palette)) return;
   const scale = width < 350 ? 0.88 : width > 420 ? 1.08 : 1, fold = player.fold;
   if (fold > .05) drawBoostAura(point, palette, fold);
   if (press && !press.hold) drawPressRing(point, Math.min(1, (performance.now() - press.start) / (HOLD_DECIDE * 1000)));
@@ -2113,7 +2141,13 @@ function showScreen(name) {
   ui[name].hidden = false;
   state.mode = name;
   if (name === "home") {
-    pipRig?.react("enter");
+    if (nightFlight) {
+      gates=[]; hazards=[]; fragments=[]; comets=[]; rings=[]; particles=[]; labels=[];
+      state.fever=0; state.shield=false; player.fold=0; shake=flash=0;
+      ui.actLabel.classList.remove("show");
+      updateHud();
+    }
+    pipRig?.react(nightFlight ? "hop" : "enter");
     player.direction = 1;
     player.flip = 0;
     trail = [];
@@ -2139,6 +2173,7 @@ const lockIcon = '<svg aria-hidden="true" viewBox="0 0 48 48"><path d="M15 22 V1
 function mapProgress(value, max) { return `<i class="map-bar"><i style="width:${Math.min(100, value / max * 100)}%"></i></i>${value}/${max} ★`; }
 
 function renderCampaignMap() {
+  if (nightFlight) review.restore(state.campaign.restoration,state.campaign.emberRestoration);
   const rating = campaignLevels.reduce((total,level)=>total+(state.campaign.ratings[level.id]||0),0);
   ui.campaignStars.textContent = `${rating}/${campaignLevels.length*3}`;
   const chapterRating = biome => campaignLevels.filter(level=>level.biome===biome).reduce((total,level)=>total+(state.campaign.ratings[level.id]||0),0);
@@ -2295,13 +2330,14 @@ function updateHome() {
   ui.playLevel.textContent = state.tutorialSeen ? `Level ${campaignLevels.indexOf(nextCampaignLevel()) + 1}` : "";
   // First launch shows only the title, the world, Pip and PLAY; the rest appears after the first delivery.
   const returning = state.campaign.completed.length > 0 || state.best > 0;
-  ui.homeAscension.hidden = !returning; ui.openMail.hidden = !returning; ui.lanterns.hidden = !returning;
+  ui.homeAscension.hidden = nightFlight || !returning; ui.openMail.hidden = nightFlight || !returning; ui.lanterns.hidden = !returning;
   keepLanterns();
   const letterReady = returning && !dailyDone(), view = lanternView(), mail = Number(letterReady) + unreadCards().length + Number(view.parcel);
   ui.mailBadge.hidden = !returning || mail === 0; ui.mailBadge.textContent = mail;
+  if (nightFlight) ui.pip.classList.toggle("has-mail", returning && mail > 0);
   pipRig?.setReady(returning && mail > 0); pipRig?.setReduced(state.reducedEffects || matchMedia?.("(prefers-reduced-motion: reduce)").matches);
   ui.pip.classList.toggle("parcel", view.parcel);
-  if (returning) { renderLanterns(view); if (state.nightPostExtras) homeLanternMoments(view); if (state.post.fx) { state.post.fx = ""; save(); } }
+  if (returning) { renderLanterns(view); if (state.nightPostExtras && !nightFlight) homeLanternMoments(view); if (state.post.fx) { state.post.fx = ""; save(); } }
   placePip();
   ui.sound.checked = !state.muted;
   ui.haptics.checked = state.haptics;
@@ -2364,7 +2400,7 @@ function showLanternIntro(view) {
   ui.lanternIntro.hidden = false; pipRig?.react("present"); vibrate(12);
 }
 function openLanternSheet() {
-  if (ui.home.hidden) return;
+  if (ui.home.hidden && (!nightFlight || ui.mailbag.hidden)) return;
   const view = lanternView(), lit = view.count ? (view.count - 1) % 7 + 1 : 0, left = 7 - lit;
   ui.lanternSheetRow.innerHTML = lanternRow(view);
   const tonight = view.tonight ? "Tonight's lantern is lit ✓" : view.dim ? "Your lanterns dimmed. Fly once tonight to relight them." : "Fly once tonight to light the next lantern.";
@@ -2393,11 +2429,18 @@ function tickPip(delta) {
   if (!pipRig || ui.home.hidden) return;
   // The glider's position relative to Pip's head, in roughly -1..1, for his "watch" idle.
   const size = parseFloat(ui.pip.style?.getPropertyValue?.("--size")) || 112, left = parseFloat(ui.pip.style?.left) || 0, top = parseFloat(ui.pip.style?.top) || 0;
-  const headX = left + size / 2, headY = top + size * .33, glider = playerPoint();
+  const headX = left + size / 2, headY = top + size * .33, glider = nightFlight && homeGlider || playerPoint();
   pipRig.setGlider((glider.x - headX) / 160, (glider.y - headY) / 160);
   pipRig.tick(delta);
 }
 function placePip() {
+  if (nightFlight) {
+    const size=Math.min(width*.57,height*.292);
+    ui.pip.style.setProperty("--size",size+"px");
+    ui.pip.style.left=(width*.295-size*.5)+"px";
+    ui.pip.style.top=(height*.66-size*.48)+"px";
+    return;
+  }
   // Pip rests at the lower left, just above the Hangar button and clear of the orbit.
   const size = Math.round(Math.max(72, Math.min(108, width * .27)));
   ui.pip.style?.setProperty("--size", `${size}px`);
@@ -2423,7 +2466,7 @@ function nightNumber(date = new Date()) { return Math.floor((Date.UTC(date.getFu
 function seededRandom(seed) {
   return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 }
-function gameRandom() { return dailyRandom ? dailyRandom() : Math.random(); }
+function gameRandom() { return dailyRandom ? dailyRandom() : reviewRandom ? reviewRandom() : Math.random(); }
 function dailyDone() { return state.daily?.night === nightNumber(); }
 function startDaily() {
   if (startRun("endless") === false) return;
@@ -2444,6 +2487,12 @@ async function sharePostcard(button) {
   catch {}
 }
 function renderMailbag() {
+  if (nightFlight) {
+    const view=lanternView();
+    ui.lanterns.hidden=state.nightPostExtras && mailTab!=="tonight";
+    renderLanterns(view);
+    if (state.nightPostExtras && !state.post.toldLanterns && view.lit>0) showLanternIntro(view);
+  }
   const done = dailyDone();
   ui.letterNight.textContent = nightNumber();
   ui.letterCard.classList.toggle("done", done);
@@ -2832,6 +2881,7 @@ function drawBloomChapterPreview(time) {
 }
 
 function updateHud() {
+  if (nightFlight) review.hud();
   ui.score.textContent = Math.floor(state.score);
   ui.multiplier.textContent = `x${state.multiplier}`;
   ui.best.textContent = state.best;
@@ -2897,14 +2947,25 @@ function stopWhoosh() {
   try { const now = audio.currentTime; gain.gain.cancelScheduledValues(now); gain.gain.setValueAtTime(Math.max(.0001, gain.gain.value), now); gain.gain.exponentialRampToValueAtTime(.0001, now + .22); source.stop(now + .25); } catch {}
 }
 
+function resumeScore() {
+  if (state.muted || state.paused || document.hidden) return;
+  try { ensureAudio(); } catch { return; }
+  review.music?.(audio, state.mode === "run", false);
+}
+
 function startMusic() {
+  if (nightFlight) return resumeScore();
   if (state.muted) return;
   try { ensureAudio(); } catch { return; }
   stopMusic(); musicStep = 0;
   musicTimer = setInterval(musicTick, 250);
 }
 
-function stopMusic() { if (musicTimer) clearInterval(musicTimer); musicTimer = 0; }
+function stopMusic() {
+  if (nightFlight) return review.music?.(audio, false, state.muted);
+  if (musicTimer) clearInterval(musicTimer);
+  musicTimer = 0;
+}
 
 function musicTick() {
   if (state.mode !== "run" || state.paused || state.muted) return;
@@ -2968,6 +3029,7 @@ function frame(time) {
   drawHomePreview(time / 1000);
   drawHangarShowcase(time / 1000);
   tickPip(delta);
+  if (nightFlight) review.tick(delta);
   drawBloomChapterPreview(time / 1000);
   requestAnimationFrame(frame);
 }
@@ -2992,7 +3054,20 @@ document.querySelector("#openSettings").addEventListener("click", () => showScre
 ui.resultHome.addEventListener("click", () => state.runType === "campaign" ? openChapter(currentCampaignLevel().biome) : showScreen("home"));
 for (const button of document.querySelectorAll("[data-home]")) button.addEventListener("click", () => showScreen("home"));
 for (const button of document.querySelectorAll("[data-campaign]")) button.addEventListener("click", () => showScreen("campaign"));
-ui.sound.addEventListener("change", () => { state.muted = !ui.sound.checked; save(); });
+if (nightFlight) {
+  // Browsers need a player gesture to unlock the audio context.
+  for (const type of ["click", "keydown"]) {
+    window.addEventListener(type, resumeScore, { once: true, capture: true });
+  }
+}
+ui.sound.addEventListener("change", () => {
+  state.muted = !ui.sound.checked;
+  if (nightFlight) {
+    if (state.muted) stopMusic();
+    else resumeScore();
+  }
+  save();
+});
 ui.haptics.addEventListener("change", () => { state.haptics = ui.haptics.checked; save(); vibrate(15); });
 ui.effects.addEventListener("change", () => { state.reducedEffects = ui.effects.checked; save(); });
 ui.fold.addEventListener("change", () => { state.expressFold = ui.fold.checked; save(); });
@@ -3058,7 +3133,7 @@ window.orbitHandleBack = () => {
       awakening = null; guide = null; tutorialSession = null;
       ui.shell.classList.remove("guided"); ui.tutorialPanel.hidden = true;
       ui.guideIntro.hidden = true; ui.coach.hidden = true; ui.resumeOverlay.hidden = true;
-      state.paused = false; showScreen("home");
+      state.paused = false; showScreen("home"); if (nightFlight) resumeScore();
     }, () => { lastTime = performance.now(); ui.resumeOverlay.hidden = false; });
     return;
   }
@@ -3072,14 +3147,19 @@ window.orbitSetAppActive = active => {
   else {
     lastTime = performance.now();
     if (["run", "crash", "awakening"].includes(state.mode)) ui.resumeOverlay.hidden = false;
-    else state.paused = false;
+    else { state.paused = false; if (nightFlight && audio) resumeScore(); }
   }
 };
 
+if (nightFlight) review.setup();
 resize();
 renderCosmetics();
 updateHud();
 updateHome();
 runSelfChecks();
+// The last Bloom rings cannot reliably arrive before awakening on wider phones.
+if (nightFlight) for (const level of campaignLevels) {
+  if (level.biome === "bloom") level.gateTimes.pop();
+}
 save();
 requestAnimationFrame(frame);

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,"><title>Orbit Shift · Flight test</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08151c;display:grid;height:100dvh;grid-template-rows:auto 1fr;color:#fff4dc;font:700 14px system-ui}
+nav{display:flex;justify-content:center;padding-top:env(safe-area-inset-top);gap:5px}
+button{background:none;color:#bdd2ca;border:none;padding:0 10px;min-height:48px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{color:#ffc94d;box-shadow:inset 0 -3px}
+iframe{border:0;width:100%;height:100%;min-height:0;grid-row:2}
+nav[hidden]{display:none}
+</style>
+<nav><button id="old">Original</button><button id="new">Redesign</button><button id="full">Full screen</button></nav>
+<iframe title="Orbit Shift" allow="autoplay"></iframe>
+<script type="module">
+const frame=document.querySelector('iframe'), nav=document.querySelector('nav');
+const html=await (await fetch('index.html')).text();
+function load(redesign) {
+  document.querySelector('#new').setAttribute('aria-pressed',redesign);
+  document.querySelector('#old').setAttribute('aria-pressed',!redesign);
+  const setup='<script>const OrbitReview = { redesign: '+redesign+' };<\/script><script src="night/session.js"><\/script>';
+  const styles='<link rel="stylesheet" href="night/flight.css"><link rel="stylesheet" href="night/post.css">';
+  const flight='<script src="night/music.js"><\/script><script src="night/post.js"><\/script><script src="night/flight.js"><\/script>';
+  const page=redesign ? html.replace('<script type="module" src="campaign-map.js"><\/script>','') : html;
+  frame.srcdoc=page.replace('<head>','<head>'+setup)
+    .replace('</head>',(redesign?styles:'')+'</head>')
+    .replace('<script src="game.js">',(redesign?flight:'')+'<script src="game.js">');
+}
+document.querySelector('#old').onclick=()=>load(false);
+document.querySelector('#new').onclick=()=>load(true);
+document.querySelector('#full').onclick=()=>{nav.hidden=true;history.pushState(null,'','#flight')};
+onpopstate=()=>nav.hidden=false;
+load(true);
+</script>
+</html>
