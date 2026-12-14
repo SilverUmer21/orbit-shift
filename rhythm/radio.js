@@ -214,10 +214,10 @@ function draw(t,run){
   }
   ctx.rotate(angle(t));ctx.translate(r*(1-.315*lane(t)),0);
   ctx.rotate(Math.PI/2+Math.atan((lane(t+.01)-lane(t-.01))*7.5));
-  const scale=Math.min(1.12,r/132);ctx.scale(scale,scale);
-  poly('#07202c',-19,-13,24,2,-19,17,-11,2);
-  poly('#fff7d9',-20,-15,24,0,-20,15,-11,0);
-  poly('#ef7050',-11,0,24,0,-19,6);poly('#66cda8',-19,6,-11,0,-20,-15);
+  // 8x export of the Hangar Manta. Keep the original drawGlider pivot and phone sizing.
+  const scale=w < 350 ? .88 : w > 420 ? 1.08 : 1;
+  ctx.scale(scale,scale);
+  ctx.drawImage($('#manta'),-34,-26,68,52);
   ctx.restore();
   if(run){
     $('progress').value=Math.max(0,t);

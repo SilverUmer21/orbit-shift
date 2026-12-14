@@ -31,4 +31,4 @@ label,input{display:block;width:94%;margin:14px auto;accent-color:#ffcf60}
 input{height:42px;touch-action:none}
 @media(max-height:610px){p{margin:1.4dvh auto}#hud{bottom:5%}#genre{margin-top:5px}#timing{min-height:40px}}
 #start{display:flex;align-items:center;justify-content:center;gap:12px}
-#start:not(:disabled)::before{content:'';width:1.15em;height:1em;clip-path:polygon(0 34%,100% 0,66% 100%,42% 62%,26% 89%,26% 52%);background:linear-gradient(147deg,#fffbe9 42%,#ef694a 43% 52%,#fff7df 53%)}
+#start:not(:disabled)::before{content:'';width:1.4em;height:1.08em;background:url(manta.png) center/contain no-repeat;rotate:-15deg}

@@ -410,3 +410,5 @@ Before release, check tap comfort, music balance and legibility on a physical ph
 ### Orbit Radio prototype
 
 The owner approved the new Cosmic Islands, Ascension and all four arrangements. The separate radio.html prototype tests timed lane changes with 47 to 80 gates per song. The approved comparison remains at review.html. See [research, controls and playtest plan](ORBIT-RADIO.md).
+
+Orbit Radio uses an 8× transparent export of the default Manta in Bloom paint from the Hangar renderer. The flight and Play button share rhythm/manta.png.
