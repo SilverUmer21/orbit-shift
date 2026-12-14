@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Orbit Radio · Orbit Shift</title>
+<link rel="stylesheet" href="rhythm/radio.css">
+<main>
+ <canvas aria-label="Tap when the plane reaches the gold gate. Space also works."></canvas>
+ <header><span><small id="kicker">ORBIT SHIFT</small><b id="title">Orbit Radio</b></span><button id="pause" hidden aria-label="Pause"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path fill="#fff4d9" d="M3 2h6v18H3ZM13 2h6v18h-6Z"/></svg></button><a href="review.html" id="home" aria-label="Return to Orbit Shift">←</a></header>
+ <progress max="48" value="0" hidden aria-label="Song progress"></progress>
+ <div id="art"></div>
+ <section id="menu">
+  <div id="choose"><button id="prev" aria-label="Previous song">‹</button><div><small id="number"></small><h1></h1><b id="genre"></b></div><button id="next" aria-label="Next song">›</button></div>
+  <p id="hint">Tap anywhere as the plane reaches<br>each gold gate to switch orbits.</p>
+  <button class="gold" id="start">PLAY</button>
+  <button id="timing">Adjust timing</button>
+ </section>
+ <section id="hud" hidden><strong id="feedback"></strong><small id="streak"></small></section>
+ <section id="overlay" hidden>
+  <small id="caption"></small><h2></h2><p id="summary"></p>
+  <label hidden>Delay gates by <output>0 ms</output><input aria-label="Gate timing" type="range" min="-200" max="400" step="5" value="0"></label>
+  <button class="gold" id="again"></button><button id="back">Song selection</button>
+ </section>
+</main>
+<script>const OrbitReview={}</script>
+<script src="night/post.js"></script>
+<script src="rhythm/chart.js"></script>
+<script src="rhythm/radio.js"></script>
+</html>

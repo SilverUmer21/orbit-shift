@@ -406,3 +406,7 @@ The published features of [Alto’s Odyssey](https://apps.apple.com/us/app/altos
 Airmail is an original 48-second loop in 6/8. It begins after interaction, uses the existing sound setting and softens in menus. To regenerate it, run python scripts/airmail.py from the project root with NumPy, SciPy and FFmpeg installed. It writes the WAV one directory above the project and the compressed loop in night/.
 
 Before release, check tap comfort, music balance and legibility on a physical phone. The review leaves the production entry point and save data alone.
+
+### Orbit Radio prototype
+
+The owner approved the new Cosmic Islands, Ascension and all four arrangements. The separate radio.html prototype tests timed lane changes with 47 to 80 gates per song. The approved comparison remains at review.html. See [research, controls and playtest plan](ORBIT-RADIO.md).
