@@ -24,9 +24,9 @@
       const m = side === "R" ? mirror : p => p, sx = side === "R" ? 110 : 50, dx = side === "R" ? 102 : 58;
       return `<g id="${uid}hw${side}"><path d="${m(hindWing)}" fill="${gold}"/><path d="${m(hindShade)}" fill="${goldShade}"/><circle cx="${sx}" cy="116" r="4.2" fill="${coral}"/><circle cx="${dx}" cy="105" r="2.6" fill="${paper}" opacity=".9"/></g>`;
     };
-    return `<svg class="pip-svg" viewBox="0 0 160 172" aria-hidden="true"><defs><radialGradient id="${uid}halo"><stop offset="0" stop-color="${gold}" stop-opacity=".9"/><stop offset="1" stop-color="${gold}" stop-opacity="0"/></radialGradient><radialGradient id="${uid}mote"><stop offset="0" stop-color="#FFF4DC"/><stop offset=".45" stop-color="${gold}"/><stop offset="1" stop-color="${gold}" stop-opacity="0"/></radialGradient></defs>
+    return `<svg class="pip-svg" viewBox="0 0 160 172" aria-hidden="true"><defs><radialGradient id="${uid}haloFill"><stop offset="0" stop-color="${gold}" stop-opacity=".9"/><stop offset="1" stop-color="${gold}" stop-opacity="0"/></radialGradient><radialGradient id="${uid}moteFill"><stop offset="0" stop-color="#FFF4DC"/><stop offset=".45" stop-color="${gold}"/><stop offset="1" stop-color="${gold}" stop-opacity="0"/></radialGradient></defs>
 <ellipse id="${uid}shadow" cx="80" cy="164" rx="30" ry="5" fill="#0A1F24" opacity=".45"/>
-<g id="${uid}mote" opacity="0"><circle cx="0" cy="0" r="7" fill="url(#${uid}mote)"/><circle cx="0" cy="0" r="1.8" fill="#FFF4DC"/></g>
+<g id="${uid}mote" opacity="0"><circle cx="0" cy="0" r="7" fill="url(#${uid}moteFill)"/><circle cx="0" cy="0" r="1.8" fill="#FFF4DC"/></g>
 <g id="${uid}root">
  ${hind("L")}${hind("R")}
  ${wing(`${uid}fwL`, foreWing, foreShade, foreExtra("L"))}${wing(`${uid}fwR`, mirror(foreWing), mirror(foreShade), foreExtra("R"))}
@@ -36,7 +36,7 @@
  <g id="${uid}scarf"><path d="M63 73 Q80 82 97 73 L97.5 79.5 Q80 88.5 62.5 79.5 Z" fill="${coral}"/><path d="M80 82.6 Q90 81 97.5 79.5 L97 73 Q90 77.5 80 79 Z" fill="${coralShade}"/><path id="${uid}tail" d="" fill="${coral}"/><circle cx="91" cy="80" r="4.4" fill="${coralShade}"/></g>
  <g id="${uid}satchel">
   <path d="M65 74 L97 108" stroke="${night}" stroke-width="3.2" stroke-linecap="round"/>
-  <circle id="${uid}halo" cx="83" cy="98" r="18" fill="url(#${uid}halo)" opacity="0"/>
+  <circle id="${uid}halo" cx="83" cy="98" r="18" fill="url(#${uid}haloFill)" opacity="0"/>
   <g id="${uid}letter"><rect x="73" y="92" width="20" height="13" rx="1.6" fill="${paper}" stroke="${ink}" stroke-width="1.6"/><path d="M73.5 93 L83 99.5 L92.5 93" fill="none" stroke="${ink}" stroke-width="1.5"/><circle cx="83" cy="99.5" r="3.1" fill="${coral}"/><path d="M83 97.4 L83.8 99 L85.4 99.2 L84.2 100.3 L84.5 102 L83 101.1 L81.5 102 L81.8 100.3 L80.6 99.2 L82.2 99Z" fill="${gold}"/></g>
   <path d="M70 101 H97 Q99 101 99 103 V118 Q99 122 95 122 H73 Q69 122 69 118 V103 Q69 101 70 101 Z" fill="${night}"/>
   <path d="M69 101 H99 V108.5 Q84 115 69 108.5 Z" fill="${nightMid}"/><rect x="81" y="106.5" width="6.5" height="5.5" rx="1.2" fill="${gold}"/><rect x="83" y="108.2" width="2.5" height="2.1" fill="${goldShade}"/>
@@ -72,10 +72,12 @@
     const uid = `pip${count++}_`;
     container.innerHTML = svgMarkup(uid);
     const $ = id => container.querySelector(`#${uid}${id}`);
+    if (typeof OrbitReview !== "undefined" && OrbitReview.redesign) OrbitReview.dress($);
     const el = { root: $("root"), shadow: $("shadow"), body: $("body"), head: $("head"), fwL: $("fwL"), fwR: $("fwR"), hwL: $("hwL"), hwR: $("hwR"),
       eyes: $("eyes"), eyeL: $("eyeL"), eyeR: $("eyeR"), happy: $("happy"), sleep: $("sleep"), smile: $("smile"), oh: $("oh"), grin: $("grin"),
       antL: $("antL"), antLs: $("antLs"), antR: $("antR"), antRs: $("antRs"), tipL: $("tipL"), tipR: $("tipR"), tail: $("tail"),
       letter: $("letter"), halo: $("halo"), satchel: $("satchel"), zzz: $("zzz"), spark: $("spark"), mote: $("mote") };
+    const mittens=container.querySelectorAll('.mitten');
     const sparks = [...container.querySelectorAll(".pip-spark")];
     const random = options.random || Math.random;
     const s = { t: 0, action: null, at: 0, nextIdle: 2.5, last: "", blink: 2, blinkLen: 0, ready: false, idleFor: 0, dozing: false,
@@ -170,6 +172,11 @@
       el.tail.setAttribute("d", `M88 79 C96 ${(86 + flutter * .4).toFixed(1)} ${103 + flutter * .3} ${(84 + flutter).toFixed(1)} ${(112 + flutter * .4).toFixed(1)} ${(91 + flutter * 1.2).toFixed(1)} L${(108 + flutter * .3).toFixed(1)} ${(97 + flutter).toFixed(1)} C100 ${(91 + flutter * .5).toFixed(1)} 94 ${(92 + flutter * .3).toFixed(1)} 86 85 Z`);
       el.letter.setAttribute("transform", `translate(0 ${(-letterLift).toFixed(2)}) rotate(${(letterLift * -.6).toFixed(2)} 83 98)`);
       el.halo.setAttribute("opacity", Math.max(0, Math.min(1, halo)).toFixed(2));
+      if (mittens.length && !s.reduced) {
+        const wave=a==='wave'?pulse(p,0,1):0;
+        mittens[0].setAttribute('transform', `translate(0 ${-letterLift*.65}) rotate(${-letterLift} 63 98)`);
+        mittens[1].setAttribute('transform', `translate(${-13*wave} ${-letterLift*.65-17*wave}) rotate(${-wave*(88+22*Math.sin(t*15))} 63 98)`);
+      }
       el.satchel.setAttribute("transform", `rotate(${(Math.sin(t * 2.1 + .6) * 1.5 * calm - headTilt * .15).toFixed(2)} 80 76)`);
       el.zzz.setAttribute("opacity", zzz ? (.55 + .45 * Math.sin(t * 2)).toFixed(2) : 0);
       el.zzz.setAttribute("transform", `translate(${(104 + Math.sin(t * 1.6) * 3).toFixed(1)} ${(34 - (t * 6 % 10)).toFixed(1)})`);
