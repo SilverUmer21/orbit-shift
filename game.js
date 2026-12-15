@@ -2891,21 +2891,28 @@ function drawBloomChapterPreview(time) {
   target.restore();
 }
 
+// Physics may step more than once per display frame. Avoid replacing
+// unchanged text nodes, particularly the chapter counters and phase labels.
+function setHudText(node, value) {
+  const text = String(value);
+  if (node.textContent !== text) node.textContent = text;
+}
+
 function updateHud() {
   if (nightFlight) night.hud();
-  ui.score.textContent = Math.floor(state.score);
-  ui.multiplier.textContent = `x${state.multiplier}`;
-  ui.best.textContent = runBest();
+  setHudText(ui.score, Math.floor(state.score));
+  setHudText(ui.multiplier, `x${state.multiplier}`);
+  setHudText(ui.best, runBest());
   ui.fever.style.width = `${(state.fever > 0 ? state.fever / 6 : state.feverCharge / 5) * 100}%`;
   ui.shield.classList.toggle("ready", state.shield && state.mode === "run");
   ui.campaignRun.classList.toggle("active", state.runType === "campaign" && state.mode === "run");
-  ui.fragmentCount.textContent = `${Math.min(3,state.runFragments)}/3`;
+  setHudText(ui.fragmentCount, `${Math.min(3,state.runFragments)}/3`);
   ui.fragmentCount.classList.toggle("complete",state.runFragments>=3);
   const perfectTarget=state.runType==="campaign"?currentCampaignLevel().perfectTarget:3;
-  ui.perfectCount.textContent = `${Math.min(perfectTarget,state.perfects)}/${perfectTarget}`;
+  setHudText(ui.perfectCount, `${Math.min(perfectTarget,state.perfects)}/${perfectTarget}`);
   const phase = phaseAt(state.elapsed);
   ui.guardian.classList.toggle("active", Boolean(phase.guardian && state.mode === "run"));
-  ui.guardianName.textContent = phase.name;
+  setHudText(ui.guardianName, phase.name);
   ui.guardianBar.style.setProperty("--guardian", `${phase.guardian ? Math.min(100,state.guardianPassed/phase.target*100) : 0}%`);
 }
 

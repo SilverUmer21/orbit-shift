@@ -90,6 +90,7 @@
       return pool[Math.floor(random() * pool.length)];
     }
 
+    let lastEyes, lastMouth;
     function tick(dt) {
       dt = Math.min(dt, .05); s.t += dt; s.idleFor += dt;
       if (s.action) { s.at += dt; if (s.at >= ACTIONS[s.action]) { s.last = s.action; s.action = null; s.nextIdle = 3.2 + random() * 3.2; } }
@@ -159,8 +160,14 @@
       el.hwR.setAttribute("transform", `rotate(${hind.toFixed(2)} 86 92)`);
       const eyeOpen = eyesMode === "open", lx = s.look.x * 2.3, ly = s.look.y * 1.8;
       for (const [eye, cxEye] of [[el.eyeL, 73], [el.eyeR, 87]]) eye.setAttribute("transform", `translate(${lx.toFixed(2)} ${ly.toFixed(2)}) translate(${cxEye} 56) scale(1 ${eyeOpen ? lid : 1}) translate(${-cxEye} -56)`);
-      el.eyes.setAttribute("opacity", eyeOpen ? 1 : 0); el.happy.setAttribute("opacity", eyesMode === "happy" ? 1 : 0); el.sleep.setAttribute("opacity", eyesMode === "sleep" ? 1 : 0);
-      el.smile.setAttribute("opacity", mouth === "smile" ? 1 : 0); el.oh.setAttribute("opacity", mouth === "oh" ? 1 : 0); el.grin.setAttribute("opacity", mouth === "grin" ? 1 : 0);
+      if (lastEyes !== eyesMode) {
+        el.eyes.setAttribute("opacity", eyeOpen ? 1 : 0); el.happy.setAttribute("opacity", eyesMode === "happy" ? 1 : 0); el.sleep.setAttribute("opacity", eyesMode === "sleep" ? 1 : 0);
+        lastEyes = eyesMode;
+      }
+      if (lastMouth !== mouth) {
+        el.smile.setAttribute("opacity", mouth === "smile" ? 1 : 0); el.oh.setAttribute("opacity", mouth === "oh" ? 1 : 0); el.grin.setAttribute("opacity", mouth === "grin" ? 1 : 0);
+        lastMouth = mouth;
+      }
       // Antennae: feathery stems from the cap to spring-driven tips.
       const tipL = { x: 56 + s.ant.x * 6 - 2, y: 18 + s.ant.y * 4 }, tipR = { x: 104 + s.ant.x * 6 + 2, y: 18 - s.ant.y * 4 };
       const stemL = `M72 36 Q64 ${22 + s.ant.y} ${tipL.x.toFixed(1)} ${tipL.y.toFixed(1)}`, stemR = `M88 36 Q96 ${22 - s.ant.y} ${tipR.x.toFixed(1)} ${tipR.y.toFixed(1)}`;
@@ -179,9 +186,9 @@
       }
       el.satchel.setAttribute("transform", `rotate(${(Math.sin(t * 2.1 + .6) * 1.5 * calm - headTilt * .15).toFixed(2)} 80 76)`);
       el.zzz.setAttribute("opacity", zzz ? (.55 + .45 * Math.sin(t * 2)).toFixed(2) : 0);
-      el.zzz.setAttribute("transform", `translate(${(104 + Math.sin(t * 1.6) * 3).toFixed(1)} ${(34 - (t * 6 % 10)).toFixed(1)})`);
+      if (zzz) el.zzz.setAttribute("transform", `translate(${(104 + Math.sin(t * 1.6) * 3).toFixed(1)} ${(34 - (t * 6 % 10)).toFixed(1)})`);
       el.spark.setAttribute("opacity", spark.toFixed(2));
-      sparks.forEach((node, i) => { const ang = i / sparks.length * TAU + .4; node.setAttribute("transform", `translate(${(80 + Math.cos(ang) * sparkR).toFixed(1)} ${(76 + y + Math.sin(ang) * sparkR * .8).toFixed(1)}) rotate(${(t * 200 + i * 40).toFixed(0)}) scale(${(1.2 - spark * .4).toFixed(2)})`); });
+      if (spark > 0) sparks.forEach((node, i) => { const ang = i / sparks.length * TAU + .4; node.setAttribute("transform", `translate(${(80 + Math.cos(ang) * sparkR).toFixed(1)} ${(76 + y + Math.sin(ang) * sparkR * .8).toFixed(1)}) rotate(${(t * 200 + i * 40).toFixed(0)}) scale(${(1.2 - spark * .4).toFixed(2)})`); });
       if (mote) { el.mote.setAttribute("opacity", mote.o.toFixed(2)); el.mote.setAttribute("transform", `translate(${mote.x.toFixed(1)} ${mote.y.toFixed(1)}) scale(${(1 + Math.sin(t * 12) * .15).toFixed(2)})`); }
       else el.mote.setAttribute("opacity", 0);
     }

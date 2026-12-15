@@ -223,7 +223,7 @@ OrbitNight.createHarbor = () => {
    dot(228,325,79,'#09554b64',20);dot(239,326,63,'#033b384f',15);
    shape('183 340 199 329 250 340 243 351 188 348Z','#2b3e394d');
    ctx.drawImage(sprites.indigo,129,132,224,224);
-  
+
    const light=.7+.12*sin(t*2)+.07*sin(t*4);
    glow(296,284,36,'#ff9429',light);glow(220,288,23,'#ffa12d',light*.74);
    if(u<.68){const flash=sin(PI*u/.68);glow(214,252,28,'#ffbb44',flash);shine(214,252,13*flash,'#fff9c7')}

@@ -146,7 +146,7 @@ OrbitNight.setup = () => {
   let shown=false;
   OrbitNight.tick=dt=>{
     const visible=!ui.results.hidden && ui.rewardSeal.hidden && state.runType==='campaign' && !state.practice;
-    courier.hidden=!visible;
+    if (courier.hidden === visible) courier.hidden = !visible;
     if (visible) {
       if(!shown) {
         rig.setReduced(state.reducedEffects);
