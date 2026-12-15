@@ -20,7 +20,7 @@ with sync_playwright() as pw:
         # A legacy combined record has no evidence of an Ascension run.
         p.add_init_script("""if (!sessionStorage.seeded) {sessionStorage.seeded=1;localStorage.setItem('orbit-shift-save', JSON.stringify({
           version:5, best:900, stars:88, tutorialSeen:true, selectedRider:'dart',
-          ownedRiders:['manta','dart'], campaign:{completed:['first-light'],unlockedLevel:2}
+          ownedRiders:['manta','dart'], campaign:{completed:['first-light'],ratings:{'first-light':2},unlockedLevel:2}
         }));}""")
         p.reload()
         p.wait_for_function("typeof state!=='undefined' && state.selectedRider==='dart'")
@@ -30,14 +30,42 @@ with sync_playwright() as pw:
         for w,h in ((320,568),(390,760),(390,844),(430,932)):
             p.set_viewport_size(dict(width=w,height=h))
             p.wait_for_function(f'width==={w} && height==={h}')
-            assert p.locator('.lit-fold.on').count()==1
-            assert p.locator('.ember-island').is_disabled()
-            assert p.locator('.void-island').get_attribute('aria-disabled')=='true'
-            assert p.evaluate("""() => {
-              const box = s => document.querySelector(s).getBoundingClientRect();
-              return box('.void-island').bottom <= box('#ascension').top &&
-                     box('.bloom-island .explore').right <= innerWidth;
-            }""")
+            assert p.locator('.harbor-heading h3').get_attribute('data-restored')=='1'
+            assert p.locator('#campaignStars').inner_text()=='2/24'
+            assert '2/12' in p.locator('.harbor-stars').inner_text()
+            for name in ('bloom','ember','void'):
+                action = p.locator('.'+name+'-island')
+                assert action.is_visible()
+                if name=='ember':
+                    assert action.is_disabled() and 'Crown of Petals' in action.text_content()
+                if name=='void':
+                    assert action.get_attribute('aria-disabled')=='true'
+                assert p.evaluate("""() => {
+                  const box = s => document.querySelector(s).getBoundingClientRect();
+                  const button = box('.harbor-action:not([hidden])');
+                  return box('.harbor-scene').height > 200 &&
+                         box('.harbor-scene').bottom <= box('.harbor-nav').top + 1 &&
+                         button.bottom < box('#ascension').top && button.right <= innerWidth &&
+                         box('#ascension').bottom <= innerHeight;
+                }""")
+                p.tap('[aria-label="Next island"]')
+        p.tap('.harbor-scene')
+        assert p.evaluate("state.mode==='campaign'")
+        p.tap('.bloom-island')
+        assert p.locator('#chapterPlay').get_attribute('data-level')=='pollen-path'
+        p.tap('#bloomChapter .back')
+        p.mouse.move(325,320)
+        p.mouse.down()
+        p.mouse.move(115,320,steps=5)
+        p.mouse.up()
+        assert p.locator('.ember-island').is_visible()
+        p.keyboard.press('ArrowLeft')
+        assert p.locator('.bloom-island').is_visible()
+        p.emulate_media(reduced_motion='reduce')
+        p.tap('[aria-label="Next island"]')
+        p.tap('[aria-label="Next island"]')
+        assert p.locator('.void-island').is_visible()
+        p.emulate_media(reduced_motion='no-preference')
         p.tap('#ascension')
         assert p.evaluate("state.mode==='run' && isAscension() && !reviewRandom")
         p.evaluate('state.score=123; finishRun()')
@@ -46,6 +74,19 @@ with sync_playwright() as pw:
         assert p.evaluate('state.best===900')
         p.tap('#openIslands')
         assert p.locator('#ascensionBest').inner_text().endswith('123')
+        p.evaluate("""() => {
+          state.campaign.completed.push("crown-of-petals");
+          state.campaign.unlockedLevel=4;
+          showScreen("campaign");
+        }""")
+        p.tap('[aria-label="Next island"]')
+        assert p.locator('.ember-island').is_enabled()
+        p.tap('.ember-island')
+        assert p.locator('#chapterPlay').get_attribute('data-level')=='kindling'
+        p.tap('#bloomChapter .back')
+        assert p.locator('.ember-island').is_visible()
+        requested = p.evaluate("performance.getEntriesByType('resource').map(e=>e.name)")
+        assert any(url.endswith('harbor/indigo.png') for url in requested)
         assert not errors, errors
         p.close()
         print("PASS", root, "persistent saves, map, score separation and Airmail")

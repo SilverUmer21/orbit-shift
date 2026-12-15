@@ -1,6 +1,6 @@
 """Run with Python Playwright and the game served on localhost:3000."""
 from playwright.sync_api import sync_playwright
-import shutil
+import shutil, sys
 
 # Recreate gameplay time for the same planned inputs as the normal route tests.
 routes = """fps => {
@@ -47,7 +47,7 @@ with sync_playwright() as pw:
     errors = []
     p.on('pageerror', lambda e: errors.append(str(e)))
     p.on('console', lambda m: errors.append(m.text) if m.type=='assert' else None)
-    p.goto('http://localhost:3000/review.html')
+    p.goto((sys.argv[1] if len(sys.argv)>1 else 'http://localhost:3000').rstrip('/')+'/review.html')
     p.evaluate("localStorage.setItem('orbit-shift-save','sentinel')")
     p.tap('#old')
     frame=p.frames[-1]
@@ -91,12 +91,14 @@ with sync_playwright() as pw:
         frame.wait_for_function(f'width==={w} && height==={h}')
         assert frame.evaluate("campaignLevels.slice(0,4).map(l=>l.gateTimes.length)")==[7,10,12,14]
         frame.evaluate('showScreen("campaign")')
-        frame.wait_for_function("""() => document.querySelector(".void-island").getAnimations().every(a => a.playState === "finished")""", timeout=3000)
+        frame.tap('[aria-label="Previous island"]')
+        assert frame.locator(".void-island").is_visible()
         assert frame.evaluate("""() => {
           const end = document.querySelector('#ascension');
-          const art = document.querySelector('.void-island > svg');
+          const art = document.querySelector('.harbor-scene canvas');
           return end.scrollWidth <= end.clientWidth && art.getBoundingClientRect().bottom <= end.getBoundingClientRect().top;
         }""")
+        frame.tap('[aria-label="Next island"]')
         frame.tap('#ascension')
         assert frame.evaluate('state.runType==="endless" && state.mode==="run"')
         frame.evaluate('startRun("campaign","first-light");spawnGate();orbitHandleBack()')

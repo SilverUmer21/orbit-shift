@@ -4,7 +4,9 @@ A dependency-free mobile Canvas arcade journey with authored Luminous Papercut w
 
 Version 1 adds a four-level Bloom chapter to the Cosmic Islands campaign. **First Light**, **Pollen Path**, **Tangled Orbit**, and **Crown of Petals** grow from a 45-second introduction into a 75-second Budkeeper finale. The island visibly restores after each clear, while the original continuous journey remains available as Ascension.
 
-The default game at `index.html` includes Night Post, Pip, the Airmail score, all four Bloom and four Ember levels, and Ascension. Void is a preview. Tap Islands on Home to choose a chapter or start Ascension.
+The default game at `index.html` includes Night Post, Pip, the Airmail score, all four Bloom and four Ember levels, and Ascension. Void is a preview. Tap Islands on Home to open Sky Harbor. Swipe the scenery or use the arrows to browse Bloom, Ember and Void. Tap the illustration to send a letter, stoke the forge or wake the eye. Explore opens the selected chapter when unlocked. Ascension remains available on every island.
+
+The map uses the main game clock and loads only the selected island’s layers from `night/harbor/`. Reduced effects and the system reduced-motion preference both disable ambient movement. The map stops drawing during flight. Run `python tests/night-flight.py` with the same local server as the official tests for the disposable review and route simulations.
 
 Run `python -m http.server 3000` at the repository root. Open `http://localhost:3000/` for normal saved play. The separate `review.html` comparison uses disposable progress. Run `npm run build:www` after installing dependencies to prepare the Android web assets. With the server running, use `python tests/official.py` to check both entry points in Chromium with Playwright.
 
