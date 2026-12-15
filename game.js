@@ -2178,14 +2178,21 @@ const lockIcon = '<svg aria-hidden="true" viewBox="0 0 48 48"><path d="M15 22 V1
 function mapProgress(value, max) { return `<i class="map-bar"><i style="width:${Math.min(100, value / max * 100)}%"></i></i>${value}/${max} ★`; }
 
 function renderCampaignMap() {
-  if (nightFlight) night.restore(state.campaign.restoration,state.campaign.emberRestoration);
   const rating = campaignLevels.reduce((total,level)=>total+(state.campaign.ratings[level.id]||0),0);
   ui.campaignStars.textContent = `${rating}/${campaignLevels.length*3}`;
+  ui.ascensionBest.textContent = state.ascensionBest ? `Endless run · Best ${state.ascensionBest}` : "Endless run";
+  const unlocked=isLevelUnlocked("kindling");
+  if (nightFlight) {
+    night.harbor.open({
+      unlocked, ratings:state.campaign.ratings,
+      stages:[state.campaign.restoration, state.campaign.emberRestoration]
+    });
+    return;
+  }
   const chapterRating = biome => campaignLevels.filter(level=>level.biome===biome).reduce((total,level)=>total+(state.campaign.ratings[level.id]||0),0);
   ui.firstLightRating.innerHTML = mapProgress(chapterRating("bloom"), 12);
   const ember = ui.campaign.querySelector(".ember-island");
   const completed = state.campaign.completed.includes("first-light");
-  const unlocked=isLevelUnlocked("kindling");
   ember.disabled=!unlocked;
   ember.classList.toggle("locked",!unlocked);
   ember.classList.toggle("revealed", unlocked);
@@ -2193,7 +2200,6 @@ function renderCampaignMap() {
   ember.querySelector("em").classList.toggle("lock-badge", !unlocked);
   const nextChapter = !state.campaign.completed.includes("crown-of-petals") ? "bloom" : unlocked && !state.campaign.completed.includes("solar-forge") ? "ember" : "";
   ui.mapNext.hidden = !nextChapter; ui.mapNext.dataset.chapter = nextChapter;
-  ui.ascensionBest.textContent = state.ascensionBest ? `Endless run · Best ${state.ascensionBest}` : "Endless run";
   window.OrbitArchipelago?.setCompleted(completed);
   window.OrbitArchipelago?.setRestoration(state.campaign.restoration);
   window.OrbitArchipelago?.setEmberRestoration?.(state.campaign.emberRestoration);
@@ -3030,6 +3036,7 @@ function frame(time) {
   if (hitStop > 0) hitStop = Math.max(0, hitStop - delta);
   else for (let step = 0; step < steps; step += 1) update(delta * timeScale / steps);
   if (state.mode !== "run" && whoosh) stopWhoosh();
+  if (nightFlight && state.mode === "campaign") night.harbor.paint(time / 1000);
   if (!coveredModes.has(state.mode)) draw();
   drawHomePreview(time / 1000);
   drawHangarShowcase(time / 1000);
@@ -3098,6 +3105,11 @@ ui.copyReport?.addEventListener("click", async () => {
 window.addEventListener("keydown", (event) => {
   if (event.repeat) return;
   if (state.mode === "run" && ui.resumeOverlay.hidden && ["Space", "ArrowLeft", "ArrowRight"].includes(event.code)) { event.preventDefault(); if (event.isTrusted) liveTouch = true; pressDown(); window.addEventListener("keyup", pressUp, { once: true }); return; }
+  if (nightFlight && state.mode==="campaign" && ["ArrowLeft","ArrowRight"].includes(event.code)) {
+    event.preventDefault();
+    night.harbor.move(event.code==="ArrowLeft" ? -1 : 1);
+    return;
+  }
   if(state.mode!=="run"&&event.target?.closest?.("button,input,select"))return;
   if (["Space", "ArrowLeft", "ArrowRight"].includes(event.code)) {
     event.preventDefault();
@@ -3105,7 +3117,7 @@ window.addEventListener("keydown", (event) => {
     else if (state.mode === "run") tapInput();
     else if (state.mode === "awakening" && awakening?.skippable) finishAwakening();
     else if (state.mode === "home") playFromHome();
-    else if (state.mode === "campaign") openChapter();
+    else if (state.mode === "campaign") nightFlight ? night.harbor.explore() : openChapter();
     else if (state.mode === "bloomChapter" && event.target===document.body) launchCampaignLevel(ui.chapterPlay.dataset.level, ui.chapterPlay);
     else if (state.mode === "results") startRun(state.runType, state.levelId);
   }

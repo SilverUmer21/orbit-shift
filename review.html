@@ -27,7 +27,7 @@ function load(redesign) {
   let page=html.replace(bootstrap,setup);
   if(!redesign){
     page=page.replace(/<link rel="stylesheet" href="night\/[^"]+">/g,'')
-      .replace(/<script src="night\/(music|post|flight)\.js"><\/script>/g,'')
+      .replace(/<script src="night\/(music|post|harbor|flight)\.js"><\/script>/g,'')
       .replace('</head>','<script type="module" src="campaign-map.js"><\/script></head>');
   }
   frame.srcdoc=page;
