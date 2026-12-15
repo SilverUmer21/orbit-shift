@@ -406,3 +406,9 @@ The published features of [Alto’s Odyssey](https://apps.apple.com/us/app/altos
 Airmail is an original 48-second loop in 6/8. It begins after interaction, uses the existing sound setting and softens in menus. To regenerate it, run python scripts/airmail.py from the project root with NumPy, SciPy and FFmpeg installed. It writes the WAV one directory above the project and the compressed loop in night/.
 
 Before release, check tap comfort, music balance and legibility on a physical phone. The review leaves the production entry point and save data alone.
+
+## Cosmic Islands art direction
+
+The published screenshots for [Monument Valley 2](https://apps.apple.com/us/app/monument-valley-2/id1187265767) use scale and light to emphasize a single landmark. [Paper Trail](https://apps.apple.com/us/app/paper-trail-netflix/id1668440872) uses folds and paths to show how spaces connect. [Townscaper](https://apps.apple.com/us/app/townscaper/id1549531491) gives buildings character through rooflines and windows.
+
+In Orbit Shift, a mail pennant and a single path give the lotus scale. Each Bloom clear adds a flower. Each Ember clear lights a kiln window. The stairs and one uninterrupted orbit frame the eclipse. Void stays unavailable. The small Home icon keeps the original postal outpost.

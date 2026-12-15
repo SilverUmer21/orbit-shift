@@ -45,85 +45,98 @@ function landmark(kind,icon=false) {
     '<circle r="2.6" fill="#ffae31"/>');
   const leaf=(x,y,a,s)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})">`+
     facet('359e73','M0 0Q-21-14 1-37Q20-13 0 0')+facet('9aef99','M0 0Q-21-14 1-37Z')+'</g>';
+  // Each landmark carries the detail. The small folded shelves stay quiet.
+  const growth=(art)=>`<g class="lit-fold">${art}</g>`;
+  // A tiny post flag sets the scale. The paper folds all catch light from the left.
+  const flag=(x,y,s)=>group(x,y,s,
+    '<path stroke="#422e41" stroke-width="3" d="M0 0V-34"/><path stroke="#fff4c9" stroke-width="1.5" d="M-1 0V-35"/>'+
+    '<g class="pennant">'+facet('fe6d54','M0-35 25-34 19-28 24-22 0-23Z')+
+    facet('fff2c9','M3-32H16L9-27ZM3-31 9-26 16-31V-25H3Z')+'</g>');
   const garden=[
-    // Terraces, stream and long folded ribbons of water.
-    facet('0e414b','M14 97 43 130 62 135 81 155 100 157 112 145 133 139 161 100Z'),
-    facet('146466','M22 100 65 113 81 155 54 130 43 130ZM92 121 145 109 121 132 110 133 100 157Z'),
-    facet('32857a','M14 97 77 113 80 133 56 125 40 125ZM102 115 161 100 133 125 113 129Z'),
-    facet('55bd82','M7 90Q24 72 48 76L83 64 158 76 173 92 160 106 140 108 121 118 79 122 53 113 25 111Z'),
-    facet('b4ed88','M7 90 34 74 84 63 150 71 173 92 141 101 123 110 81 114 43 103 24 104Z'),
-    facet('399974','M36 90 84 72 145 85 127 97 87 105Z'),
-    facet('4ccdc2','M93 90 108 95 75 100 62 109 38 104 58 95Z'),
-    facet('39aebb','M38 104 62 109Q67 132 60 154L55 149 50 167 42 156Z'),
-    facet('7ce8de','M38 104 55 107Q60 131 50 167L42 156Z'),
-    facet('e3fff0','M40 106 46 107 45 140ZM52 115 54 115 51 152Z','cascade'),
-    // The petals grow out of a rosette of leaves.
-    leaf(85,91,-68,1.56),leaf(101,90,64,1.64),leaf(78,92,-99,.87),leaf(110,91,104,.85),
+    // Shadow, cliff, dark seam and a single light rim.
+    facet('103f48','M9 99 55 122 168 95 148 123 121 133 105 151 78 158 36 132Z'),
+    facet('206763','M9 99 81 127 78 158 36 132Z'),
+    facet('185557','M79 126 118 118 105 151 78 158Z'),
+    facet('338976','M8 95 79 118 171 91 157 110 81 136 17 112Z'),
+    facet('4db482','M8 95 80 115 82 129 17 109Z'),
+    facet('78d595','M7 94 58 74 121 73 172 91 145 107 81 121Z'),
+    facet('b8efab','M7 94 58 74 118 81 80 102Z'),
+    facet('52af78','M46 95 98 79 147 90 107 105Z'),
+    facet('a1eee1','M76 87 93 94 61 95 53 107 32 103 55 90Z'),
+    facet('44b8c0','M31 103 54 106 53 132 42 153 34 141Z'),
+    facet('7ce2d9','M31 103 45 104 42 153 34 141Z'),
+    facet('e0fff2','M32 103 37 104 36 134Z M44 109 48 108 44 132Z','cascade'),
+    facet('ffe7ac','M103 95 114 95 135 105 107 114 90 119 109 106 121 104Z'),
+    flag(146,96,.75),
+    leaf(93,94,-70,1.61),leaf(98,94,62,1.32),
     '<g class="lotus">',
-    facet('de4867','M93 89 53 61 61 21 83 39 97 8 114 39 140 25 134 65Z'),
-    facet('ffa0a4','M97 8 96 71 79 40Z M61 21 79 38 74 61Z M140 25 113 42 113 65Z'),
-    facet('ffdaaf','M97 8 116 42 96 64Z'),
-    facet('ff7e80','M92 86 55 72 34 37 70 44 96 70 118 46 155 40 137 73 99 88Z'),
-    facet('ffd4bb','M34 37 70 44 96 70Z M155 40 118 46 96 70Z'),
-    facet('b43859','M65 63 94 47 126 62 96 82Z'),
-    facet('ffbb36','M70 42 86 50 96 31 106 50 122 42 111 68 81 68Z'),
-    facet('ffed87','M70 42 86 50 96 31 97 64 83 62ZM106 50 122 42 108 62Z'),
-    sparkle(96,30,.87),
-    facet('ee546e','M32 61 66 58 95 80 124 58 157 61 130 83 97 94 61 84Z'),
-    facet('ffb19d','M32 61 66 58 95 80ZM157 61 124 58 95 80Z'),
-    facet('ff8790','M68 71 96 58 121 72 97 94Z'),
-    facet('ffe0bc','M68 71 96 58 97 94Z'),
+    // Folded three-quarter bloom. Broad outer petals frame a crown of three stamens.
+    facet('c23f60','M92 96Q58 82 45 32Q66 35 86 56Q99 28 130 23Q132 59 92 96Z'),
+    facet('ff8790','M45 32Q65 36 86 56L92 96ZM130 23Q130 61 92 96L108 42Z'),
+    facet('ffb099','M91 13Q50 52 89 89Q128 59 91 13Z'),
+    facet('ffdbb3','M91 13Q50 52 89 89Z'),
+    facet('da465f','M60 60Q87 37 119 61L92 84Z'),
+    facet('ffae2e','M65 48 82 56 91 36 101 55 116 46 107 73 78 75Z'),
+    facet('ffed8c','M65 48 82 56 91 36 91 74 79 69Z M101 55 116 46 106 68Z'),
+    sparkle(91,36,.74),
+    facet('e85670','M92 94Q42 95 24 46Q72 45 92 80Q116 43 151 42Q142 87 92 94Z'),
+    facet('ff9c91','M24 46Q72 45 92 80L92 94ZM151 42Q141 87 92 94Z'),
+    facet('ffcead','M24 46Q72 45 92 80L72 61ZM151 42Q118 40 92 80L118 58Z'),
+    facet('ff7e85','M58 72Q81 69 92 61Q105 72 124 71L92 96Z'),
+    facet('ffdbb5','M58 72Q81 69 92 61L92 96Z'),
     '</g>',
-    leaf(130,107,155,.68),leaf(141,104,190,.92),leaf(155,101,154,.48),
-    '<path stroke="#62bd80" stroke-width="2" fill="none" d="M128 111Q142 127 126 141T122 162"/>',
-    leaf(133,127,131,.43),leaf(128,138,222,.45),leaf(120,153,146,.38),
-    flower(128,141,.68),
-    flower(30,94,.88),flower(72,105,.6),flower(141,99,.86),flower(154,90,.5),
-    sparkle(40,26,.76),sparkle(157,29,.61),
-    sparkle(27,135,.62)
+    leaf(138,112,197,.6),leaf(140,111,143,.45),
+    growth(flower(65,106,.94)),growth(flower(145,100,.78)),
+    growth(flower(23,94,.72)),growth(flower(90,111,.86))
   ];
   const forge=[
-    // The furnace hangs between two banks of basalt.
-    '<circle cx="91" cy="74" r="52" fill="#bd3c39"/><circle cx="91" cy="71" r="46" fill="#ff8041"/>',
-    facet('ffb444','M46 61A46 46 0 0 1 135 57Z'),
-    facet('ffe395','M57 42A46 46 0 0 1 125 40Z'),
-    facet('45253e','M8 101 21 61 36 56 47 80 66 33 91 54 119 46 136 83 150 49 162 55 173 105 151 126 124 133 110 152 88 159 69 148 58 134 36 131Z'),
-    facet('86364a','M8 101 21 61 36 56 30 101ZM41 94 66 33 71 76ZM143 100 150 49 162 55 173 105Z'),
-    facet('df5140','M21 61 36 56 31 82ZM66 33 91 54 70 62ZM150 49 162 55 158 78Z'),
-    facet('ff7734','M8 101 64 82 116 84 173 105 151 114 134 113 108 126 87 124 63 117 45 122Z'),
-    facet('ffce55','M27 103 61 87 119 88 160 105 113 108 92 118Z'),
-    facet('872f3d','M39 95 66 61 93 51 125 63 143 97 99 109Z'),
-    facet('351e33','M61 102 72 69 92 59 117 71 128 102 98 111Z'),
-    facet('ff5b26','M74 100V85L94 69 113 85V101L105 106 113 119 94 160 77 117 85 106Z'),
-    facet('ffb836','M80 99V86L94 75 106 87 107 99 99 107 103 119 94 160 88 116 90 108Z'),
-    facet('fff299','M89 100 86 91 94 81 101 91 96 104 94 128Z'),
-    facet('ff611f','M92 61C54 51 97 31 89 4Q112 20 103 39L116 32Q121 52 92 61','flame'),
-    facet('fff483','M92 60Q80 53 97 31L96 45 105 43Z'),
-    facet('a84139','M19 109 45 122 58 134 36 131ZM124 133 137 117 168 108 151 126Z'),
-    rock(47,148,.49,'bc5541','713142'),rock(153,133,.55,'d85139','743343'),
-    sparkle(42,44,.64),sparkle(128,21,.76)
+    '<circle cx="76" cy="67" r="51" fill="#fc7742"/>',
+    facet('ffb047','M25 64A51 51 0 0 1 127 64Z'),
+    facet('ffe183','M36 35A51 51 0 0 1 116 35Z'),
+    // Back wall and the low stepped basalt shelf.
+    facet('7b3540','M18 100 38 64 58 83 121 89 151 61 166 101Z'),
+    facet('bd4c39','M18 100 38 64 39 92ZM135 87 151 61 150 92Z'),
+    facet('452338','M10 101 89 121 171 98 151 127 131 133 109 151 85 157 42 134Z'),
+    facet('762c3b','M10 101 89 121 85 157 42 134Z'),
+    facet('a43d37','M9 98 89 114 172 96 150 116 90 134 26 115Z'),
+    facet('ff9950','M8 98 86 76 172 96 91 120Z'),
+    facet('ffda7d','M8 98 86 76 62 101 90 119Z'),
+    // A ridge roof, one stack and a single warm opening.
+    facet('522439','M103 74V34L120 29 131 35V88Z'),
+    facet('aa4238','M103 68V34L120 29V73Z'),
+    facet('ff9360','M100 31 119 25 134 31 118 37Z'),
+    facet('742c36','M100 31 118 37 134 31 133 38 118 45 100 39Z'),
+    facet('55273a','M40 99V69L76 44 103 45 137 69V98L100 110Z'),
+    facet('95413b','M40 98V69L76 44 103 45 70 71 70 106Z'),
+    facet('cd513a','M32 70 65 41 100 37 65 75Z'),
+    facet('ff9161','M32 70 65 41 100 37 69 47Z'),
+    facet('762638','M65 75 100 37 145 68 134 72 100 48 74 78Z'),
+    facet('ff9a4c','M76 105V84Q76 67 100 56Q126 67 126 84V103L101 110Z'),
+    facet('321e31','M82 107V85Q82 70 100 62Q120 71 120 85V106Z'),
+    facet('ff672e','M101 107C84 107 83 93 88 84L92 92Q90 78 104 67Q102 81 112 87L115 82Q122 102 101 107Z','flame'),
+    facet('fff08b','M100 106Q88 101 99 84L101 93 106 86Q115 104 100 106Z'),
+    facet('f95629','M83 103 120 103 95 116 107 124 86 161 80 124 71 115Z'),
+    facet('ffcc49','M90 103 112 103 87 116 99 124 86 161 85 124 78 115Z'),
+    ...[[44,87],[52,89],[60,91],[128,87]].map(([x,y])=>growth(group(x,y,1,facet('ffe77e','M0 0V-10L4-12V0Z'))))
   ];
   const eclipse=[
-    // Open rings frame the eclipse. The orbit passes behind the dark disc.
-    '<circle cx="88" cy="76" r="64" fill="none" stroke="#9883e3" stroke-width="2" stroke-dasharray="45 7 3 10"/>',
-    '<ellipse cx="90" cy="80" rx="91" ry="20" transform="rotate(-24 90 80)" stroke="#ccb7ff" fill="none" stroke-width="3"/>',
-    '<circle cx="88" cy="76" r="48" fill="#514b9e"/><circle cx="88" cy="70" r="44" fill="#ffdb83"/><circle cx="94" cy="64" r="41" fill="#181936"/>',
-    facet('9d8af4','M60 65Q93 34 127 65Q93 94 60 65'),
-    facet('f3e5ff','M60 65Q93 34 127 65Q93 45 60 65'),
-    '<circle cx="93" cy="64" r="14" fill="#2a235b"/>',sparkle(93,64,1.43),
-    '<path d="M7 117Q21 138 115 92Q183 57 173 43" fill="none" stroke="#e8daff" stroke-width="3"/>',
-    facet('403670','M10 98 62 120 82 119 75 150 40 137ZM105 119 171 85 148 131 111 150Z'),
-    facet('8776cd','M10 98 62 120 75 150 43 123ZM105 119 171 85 128 132 111 150Z'),
-    facet('cbb4ff','M10 98 41 93 82 119 60 125ZM105 119 147 86 171 85 123 118Z'),
-    shard(35,105,.69),shard(55,116,.39),shard(148,103,.83),shard(130,115,.5),
-    facet('8571ce','M79 132 93 121 108 132 93 158Z'),
-    facet('dccbff','M79 132 93 121 93 158Z'),
-    sparkle(156,40,1.15),sparkle(39,28,.82),sparkle(74,17,.55)
+    // A single continuous orbit slips behind the crescent.
+    '<ellipse cx="90" cy="80" rx="87" ry="19" transform="rotate(-22 90 80)" fill="none" stroke="#9691da" stroke-width="3"/>',
+    '<circle cx="90" cy="73" r="56" fill="#514b90"/><circle cx="90" cy="69" r="53" fill="#ffda85"/><circle cx="100" cy="61" r="47" fill="#191e40"/>',
+    facet('8b7bce','M63 64Q98 33 134 64Q98 95 63 64'),
+    facet('e3d6ff','M63 64Q98 33 134 64Q98 47 63 64'),
+    '<circle cx="98" cy="63" r="14" fill="#292952"/>',sparkle(98,63,1.32),
+    '<path d="M9.3 112.6A87 19 -22 0 0 170.7 47.4" fill="none" stroke="#f2e1ff" stroke-width="3"/>',
+    facet('393366','M17 99 90 125 162 99 134 136 90 155 43 135Z'),
+    facet('6558a5','M17 99 90 125 90 155 43 135Z'),
+    facet('a696e3','M17 99 90 120 162 99 132 123 90 133 46 123Z'),
+    shard(37,108,.69),shard(142,109,.66),
+    facet('5a5299','M46 108 89 120 133 107 114 125 90 133 68 124Z'),
+    facet('d7ceff','M83 118 98 118 100 121H80ZM78 123H102L106 126H74ZM72 128H108L112 132H68Z'),
+    facet('9684d6','M79 138 90 133 101 138 90 163Z'),
+    facet('dbceff','M79 138 90 133 90 163Z')
   ];
-  const art=[garden,forge,eclipse][kind].join('');
-  const lights=[0,1,2,3].map(i=>group(55+23*i,123-Math.abs(i-1.5)*6,.8,
-    facet('fff9ab','M0-8 5 0 0 8-5 0Z','lit-fold'))).join('');
-  return crest(art+lights,'0 0 180 180');
+  return crest([garden,forge,eclipse][kind].join(''),'0 0 180 180');
 }
 const symbols={
   back:'<path fill="#fff4da" d="M4 24 24 5v11h18v16H24v11Z"/><path fill="#7bcbb0" d="M4 24h38v8H24v11Z"/>',
