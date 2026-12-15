@@ -71,7 +71,9 @@
 #settings #replayTutorial{width:100%;margin:5px 0 10px;min-height:54px;font:400 21px var(--display);text-transform:uppercase}
 #settings .release-links>*:not(small),#settings .report-button{border:0;background:none;box-shadow:none;color:#b3d9d0;text-decoration:underline;text-underline-offset:3px}
 #settings #clearSave{color:#ffa18a}
-#settings:not([hidden]) label,#campaign:not([hidden]) .island{animation:lift-in .35s ease-out backwards}
+#settings:not([hidden]) label{animation:lift-in .35s ease-out backwards}
+#campaign:not([hidden]) .island{animation:arrive .35s ease-out backwards}
+@keyframes arrive{from{opacity:0;scale:.95}}
 #settings label:nth-child(even),#campaign .ember-island{animation-delay:.07s}
 #campaign .void-island{animation-delay:.14s}
 .calm *,.calm *:after,.calm *:before{animation-duration:.001ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition:none!important}

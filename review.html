@@ -20,13 +20,17 @@ const html=await (await fetch('index.html')).text();
 function load(redesign) {
   document.querySelector('#new').setAttribute('aria-pressed',redesign);
   document.querySelector('#old').setAttribute('aria-pressed',!redesign);
-  const setup='<script>const OrbitReview = { redesign: '+redesign+' };<\/script><script src="night/session.js"><\/script>';
-  const styles='<link rel="stylesheet" href="night/flight.css"><link rel="stylesheet" href="night/post.css">';
-  const flight='<script src="night/music.js"><\/script><script src="night/post.js"><\/script><script src="night/flight.js"><\/script>';
-  const page=redesign ? html.replace('<script type="module" src="campaign-map.js"><\/script>','') : html;
-  frame.srcdoc=page.replace('<head>','<head>'+setup)
-    .replace('</head>',(redesign?styles:'')+'</head>')
-    .replace('<script src="game.js">',(redesign?flight:'')+'<script src="game.js">');
+  const setup='<script>const OrbitReview={preview:true,redesign:'+redesign+'};const OrbitNight=OrbitReview;<\/script><script src="night/session.js"><\/script>';
+  // Always replace the production bootstrap before creating a disposable frame.
+  const bootstrap='<script src="night/main.js"><\/script>';
+  if(!html.includes(bootstrap)) throw Error('Missing Night Post bootstrap');
+  let page=html.replace(bootstrap,setup);
+  if(!redesign){
+    page=page.replace(/<link rel="stylesheet" href="night\/[^"]+">/g,'')
+      .replace(/<script src="night\/(music|post|flight)\.js"><\/script>/g,'')
+      .replace('</head>','<script type="module" src="campaign-map.js"><\/script></head>');
+  }
+  frame.srcdoc=page;
 }
 document.querySelector('#old').onclick=()=>load(false);
 document.querySelector('#new').onclick=()=>load(true);

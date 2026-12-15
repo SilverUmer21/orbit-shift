@@ -162,7 +162,7 @@ function wordmark(){
     <path fill="#ffce5d" d="M10 60l3 8 7 3-7 3-3 8-3-8-7-3 7-3ZM279 16l3 9 9 4-9 3-3 9-3-9-8-3 8-4Z"/>
   </g>`,'-6 -7 338 190');
 }
-OrbitReview.post = () => {
+OrbitNight.post = () => {
   const one=selector=>document.querySelector(selector);
   one('#home h1').innerHTML=wordmark();
   one('#openSettings').innerHTML=crest(symbols.gear);
@@ -208,7 +208,7 @@ OrbitReview.post = () => {
   syncMotion();
 };
 
-OrbitReview.restore = (bloom,ember) => {
+OrbitNight.restore = (bloom,ember) => {
   ['.bloom-island','.ember-island'].forEach((selector,i)=>{
     document.querySelectorAll(selector+' .lit-fold').forEach((fold,j)=>fold.classList.toggle('on',j<(i?ember:bloom)));
   });

@@ -1,11 +1,12 @@
 // Copies only the production game files into www/ for Capacitor (no labs, tests, docs, design or trailer).
 import { cpSync, rmSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-const files = ["index.html", "game.js", "native.js", "release-ui.js", "release.css", "pip.js", "post-art.js", "art-renderers.js", "campaign-map.js", "archipelago-map.js", "styles.css", "journey.css", "remake.css"];
-const dirs = ["fonts", "vendor", "assets/archipelago", "legal"];
+const files = ["index.html", "game.js", "native.js", "release-ui.js", "release.css", "pip.js", "post-art.js", "art-renderers.js", "styles.css", "journey.css", "remake.css"];
+const dirs = ["fonts", "legal", "night"];
 rmSync("www", { recursive: true, force: true });
 mkdirSync("www", { recursive: true });
 for (const f of files) cpSync(f, `www/${f}`);
-for (const d of dirs) cpSync(d, `www/${d}`, { recursive: true, filter: src => !src.endsWith(".md") });
+for (const d of dirs) cpSync(d, `www/${d}`, { recursive: true, filter: src => !src.endsWith(".md") && !src.endsWith("session.js") });
+mkdirSync("www/vendor");
 cpSync("node_modules/@capacitor/core/dist/index.js", "www/vendor/capacitor-core.js");
 let html = readFileSync("www/index.html", "utf8");
 // Playtest tools remain available to developers; every distributable disables them before game startup.

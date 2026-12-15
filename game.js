@@ -1,6 +1,6 @@
-const review = typeof OrbitReview === "undefined" ? null : OrbitReview;
-if (review && !review.isolated) throw new Error("Review requires disposable storage");
-const nightFlight = review?.redesign;
+const night = typeof OrbitNight === "undefined" ? null : OrbitNight;
+if (night?.preview && !night.isolated) throw new Error("Review requires disposable storage");
+const nightFlight = night?.redesign;
 let reviewRandom, homeGlider;
 const canvas = document.querySelector("#game");
 const ctx = canvas.getContext("2d");
@@ -123,7 +123,7 @@ const emberCompleted=campaignLevels.filter(level=>level.biome==="ember"&&complet
 const initialCampaign={completed:completedCampaign,ratings:savedCampaign.ratings||{},fragments:savedCampaign.fragments||{},rewards:savedCampaign.rewards||[],unlockedLevel:Math.min(4,Math.max(Number(savedCampaign.unlockedLevel)||1,completedCampaign.includes("first-light")?2:1)),restoration:Math.min(4,Math.max(Number(savedCampaign.restoration)||0,bloomCompleted.length)),emberRestoration:Math.min(4,emberCompleted.length)};
 const state = {
   mode: "home", score: 0, multiplier: 1, streak: 0, runBestStreak: 0, fever: 0, feverCharge: 0,
-  best: saved.best || 0, bestStreak: saved.bestStreak || 0,
+  best: saved.best || 0, ascensionBest: saved.ascensionBest || 0, bestStreak: saved.bestStreak || 0,
   unlocked: saved.unlocked || ["bloom"], selected: saved.selected || "bloom",
   stars: Number(saved.stars) || 0, runStars: 0, runGoalStars: 0, gatesPassed: 0, perfects: 0, feverCount: 0,
   ownedRiders: saved.ownedRiders || ["manta"], selectedRider: saved.selectedRider || "manta",
@@ -205,7 +205,7 @@ function save() {
   // Storage can throw (private mode, quota); progress then lives for this session only instead of breaking the run.
   try { localStorage.setItem("orbit-shift-save", JSON.stringify({
     version: SAVE_VERSION,
-    best: state.best, bestStreak: state.bestStreak, unlocked: state.unlocked,
+    best: state.best, ascensionBest: state.ascensionBest, bestStreak: state.bestStreak, unlocked: state.unlocked,
     selected: state.selected, stars: state.stars, ownedRiders: state.ownedRiders, selectedRider: state.selectedRider,
     goals: state.goals, goalCycle: state.goalCycle, goalsCompleted: state.goalsCompleted,
     unlockedTrails: state.unlockedTrails, selectedTrail: state.selectedTrail, relics: state.relics,
@@ -251,7 +251,7 @@ function startRun(runType = "endless", levelId = null) {
   state.mode = "run";
   state.runType = runType;
   state.levelId = levelId;
-  if (review) reviewRandom=seededRandom(991);
+  if (night?.isolated) reviewRandom=seededRandom(991);
   state.levelComplete = false;
   holding = false; press = null; pressAnim = 0; springAnim = 0; hitStop = 0; stopWhoosh(); resetGuide(); state.practice = false; state.runLetters = 0; queuedReverse = false; graceCrash = null; realInput = false; ui.resumeOverlay.hidden = true; state.dailyRun = null; dailyRandom = null;
   state.runFragments = 0;
@@ -385,7 +385,7 @@ function startGuided() {
 }
 function beginGuided() {
   if (guide?.stage !== "intro") return;
-  if (nightFlight) review.launch(ui.guidePip);
+  if (nightFlight) night.launch(ui.guidePip);
   guide.stage = "fly"; liveTouch = true; ui.guideIntro.hidden = true;
   beep(520, .08, "triangle"); beep(780, .12, "triangle"); vibrate(10);
 }
@@ -525,16 +525,21 @@ function beginCrash(cause = "gate") {
   vibrate(55);
 }
 
+// Legacy saves only contain a combined high score. Preserve it for global unlocks.
+function isAscension() { return state.runType === "endless" && !state.dailyRun; }
+function runBest() { return isAscension() ? state.ascensionBest : state.best; }
+
 function finishRun() {
   if(state.mode!=="run"&&state.mode!=="crash") return;
   if (state.runType === "tutorial") return;
   ui.results.classList.add("lockout"); setTimeout(() => ui.results.classList.remove("lockout"), 450);
   if (state.practice) { finishPractice(); return; }
-  const oldBest = state.best;
+  const oldBest = runBest();
   const firstCampaignClear = state.runType === "campaign" && state.levelComplete && !state.campaign.completed.includes(state.levelId);
   const previousUnlocks = state.unlocked.length;
   state.mode = "results";
   state.best = Math.max(state.best, Math.floor(state.score));
+  if (isAscension()) state.ascensionBest = Math.max(oldBest, Math.floor(state.score));
   state.bestStreak = Math.max(state.bestStreak, state.runBestStreak);
   const runMs = Math.floor(state.elapsed * 1000);
   if (playtestEnabled) state.stats.totalMs += runMs;
@@ -574,7 +579,7 @@ function finishRun() {
   }
   save();
   ui.resultScore.textContent = Math.floor(state.score);
-  ui.resultStats.textContent = `Best ${state.best} · Flow x${Math.max(1, state.runBestStreak)}`;
+  ui.resultStats.textContent = `Best ${runBest()} · Flow x${Math.max(1, state.runBestStreak)}`;
   ui.resultEyebrow.textContent = state.runType === "campaign" ? state.levelComplete ? `${currentCampaignLevel().name} restored` : `${currentCampaignLevel().name} interrupted` : "Orbit broken";
   ui.resultObjectives.hidden = state.runType !== "campaign";
   if (state.runType === "campaign") {
@@ -585,10 +590,10 @@ function finishRun() {
     ui.resultStats.textContent = (state.levelComplete ? `Best flow x${Math.max(1,state.runBestStreak)}` : `Reached ${Math.floor(state.elapsed)} seconds`) + ` · ${state.runFragments} fragments`;
   }
   if (nightFlight && state.runType==="campaign") {
-    ui.resultStats.textContent = (state.best > oldBest ? "New best" : "Best "+state.best)
+    ui.resultStats.textContent = (runBest() > oldBest ? "New best" : "Best "+state.best)
       + " · " + (state.levelComplete ? "Flow ×"+Math.max(1,state.runBestStreak) : Math.floor(state.elapsed)+"s flown");
   }
-  setArcTitle(ui.resultTitle, state.dailyRun ? (state.dailyRun.scored ? "Letter delivered!" : "Practice") : state.runType === "campaign" ? (state.levelComplete ? (nightFlight ? "Delivered!" : "Level clear!") : (nightFlight && state.elapsed < currentCampaignLevel().duration*.75 ? "Try again!" : "So close!")) : state.best > oldBest ? "New record!" : "Orbit broken");
+  setArcTitle(ui.resultTitle, state.dailyRun ? (state.dailyRun.scored ? "Letter delivered!" : "Practice") : state.runType === "campaign" ? (state.levelComplete ? (nightFlight ? "Delivered!" : "Level clear!") : (nightFlight && state.elapsed < currentCampaignLevel().duration*.75 ? "Try again!" : "So close!")) : runBest() > oldBest ? "New record!" : "Orbit broken");
   ui.resultEyebrow.textContent = state.dailyRun ? `Night ${state.dailyRun.night}` : state.runType === "campaign" ? currentCampaignLevel().name : "Ascension";
   ui.shareLetter.hidden = !state.dailyRun?.scored;
   const guardianPhase = state.runType === "campaign" ? currentCampaignLevel().phases.find(phase => phase.guardian) : null;
@@ -599,7 +604,7 @@ function finishRun() {
   renderHangarShip(ui.resultHangarShip);
   ui.resultStars.textContent = `+${state.runStars + state.runGoalStars}`;
   ui.goalRewards.textContent = state.runGoalRewards.join(" - ");
-  ui.record.textContent = state.best > oldBest ? "New orbit record" : "";
+  ui.record.textContent = runBest() > oldBest ? "New orbit record" : "";
   ui.unlock.textContent = state.unlocked.length > previousUnlocks ? "New biome awakened" : "";
   ui.resultHome.textContent = state.runType === "campaign" ? `${currentCampaignLevel().biome==="ember"?"Ember":"Bloom"} Chapter` : "Home";
   ui.results.hidden = false;
@@ -1478,7 +1483,7 @@ function draw() {
   ctx.save();
   ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
   if (nightFlight && state.mode === "home") {
-    homeGlider = review.home(time,palette);
+    homeGlider = night.home(time,palette);
     ctx.restore();
     return;
   }
@@ -1691,7 +1696,7 @@ function drawPaperWaves(time, palette) {
 
 function drawGates(time, palette) {
   for (const gate of gates) {
-    if (nightFlight) { review.drawGate(gate,time,palette); continue; }
+    if (nightFlight) { night.drawGate(gate,time,palette); continue; }
     const alpha = gate.resolved ? 0.3 : Math.min(1, (orbitRadius + 210 - gate.radius) / 145 + 0.16);
     const colors = [palette.paper, palette.accent, palette.gold];
     const color = state.runType==="campaign"&&currentCampaignLevel().biome==="ember" ? gate.heat?palette.mid:palette.paper : colors[gate.palette];
@@ -1891,7 +1896,7 @@ function drawTrailPiece(target,id,x,y,size,angle,index) {
 
 function drawPlayer(time, palette) {
   const point = playerPoint();
-  if (nightFlight && review.launching(point, time, palette)) return;
+  if (nightFlight && night.launching(point, time, palette)) return;
   const scale = width < 350 ? 0.88 : width > 420 ? 1.08 : 1, fold = player.fold;
   if (fold > .05) drawBoostAura(point, palette, fold);
   if (press && !press.hold) drawPressRing(point, Math.min(1, (performance.now() - press.start) / (HOLD_DECIDE * 1000)));
@@ -2173,7 +2178,7 @@ const lockIcon = '<svg aria-hidden="true" viewBox="0 0 48 48"><path d="M15 22 V1
 function mapProgress(value, max) { return `<i class="map-bar"><i style="width:${Math.min(100, value / max * 100)}%"></i></i>${value}/${max} ★`; }
 
 function renderCampaignMap() {
-  if (nightFlight) review.restore(state.campaign.restoration,state.campaign.emberRestoration);
+  if (nightFlight) night.restore(state.campaign.restoration,state.campaign.emberRestoration);
   const rating = campaignLevels.reduce((total,level)=>total+(state.campaign.ratings[level.id]||0),0);
   ui.campaignStars.textContent = `${rating}/${campaignLevels.length*3}`;
   const chapterRating = biome => campaignLevels.filter(level=>level.biome===biome).reduce((total,level)=>total+(state.campaign.ratings[level.id]||0),0);
@@ -2188,7 +2193,7 @@ function renderCampaignMap() {
   ember.querySelector("em").classList.toggle("lock-badge", !unlocked);
   const nextChapter = !state.campaign.completed.includes("crown-of-petals") ? "bloom" : unlocked && !state.campaign.completed.includes("solar-forge") ? "ember" : "";
   ui.mapNext.hidden = !nextChapter; ui.mapNext.dataset.chapter = nextChapter;
-  ui.ascensionBest.textContent = state.best ? `Endless run · Best ${state.best}` : "Endless run";
+  ui.ascensionBest.textContent = state.ascensionBest ? `Endless run · Best ${state.ascensionBest}` : "Endless run";
   window.OrbitArchipelago?.setCompleted(completed);
   window.OrbitArchipelago?.setRestoration(state.campaign.restoration);
   window.OrbitArchipelago?.setEmberRestoration?.(state.campaign.emberRestoration);
@@ -2294,7 +2299,7 @@ function nearMissText(rating) {
     if (fragments && (!perfects || fragments <= perfects)) return `${fragments} more fragment${fragments > 1 ? "s" : ""} for the ${ordinal} star`;
     return `${perfects} more perfect${perfects > 1 ? "s" : ""} for the ${ordinal} star`;
   }
-  const gap = state.best - Math.floor(state.score);
+  const gap = runBest() - Math.floor(state.score);
   return gap > 0 ? `${gap} away from your best` : "";
 }
 
@@ -2881,10 +2886,10 @@ function drawBloomChapterPreview(time) {
 }
 
 function updateHud() {
-  if (nightFlight) review.hud();
+  if (nightFlight) night.hud();
   ui.score.textContent = Math.floor(state.score);
   ui.multiplier.textContent = `x${state.multiplier}`;
-  ui.best.textContent = state.best;
+  ui.best.textContent = runBest();
   ui.fever.style.width = `${(state.fever > 0 ? state.fever / 6 : state.feverCharge / 5) * 100}%`;
   ui.shield.classList.toggle("ready", state.shield && state.mode === "run");
   ui.campaignRun.classList.toggle("active", state.runType === "campaign" && state.mode === "run");
@@ -2950,7 +2955,7 @@ function stopWhoosh() {
 function resumeScore() {
   if (state.muted || state.paused || document.hidden) return;
   try { ensureAudio(); } catch { return; }
-  review.music?.(audio, state.mode === "run", false);
+  night.music?.(audio, state.mode === "run", false);
 }
 
 function startMusic() {
@@ -2962,7 +2967,7 @@ function startMusic() {
 }
 
 function stopMusic() {
-  if (nightFlight) return review.music?.(audio, false, state.muted);
+  if (nightFlight) return night.music?.(audio, false, state.muted);
   if (musicTimer) clearInterval(musicTimer);
   musicTimer = 0;
 }
@@ -3029,7 +3034,7 @@ function frame(time) {
   drawHomePreview(time / 1000);
   drawHangarShowcase(time / 1000);
   tickPip(delta);
-  if (nightFlight) review.tick(delta);
+  if (nightFlight) night.tick(delta);
   drawBloomChapterPreview(time / 1000);
   requestAnimationFrame(frame);
 }
@@ -3151,7 +3156,7 @@ window.orbitSetAppActive = active => {
   }
 };
 
-if (nightFlight) review.setup();
+if (nightFlight) night.setup();
 resize();
 renderCosmetics();
 updateHud();

@@ -72,7 +72,7 @@
     const uid = `pip${count++}_`;
     container.innerHTML = svgMarkup(uid);
     const $ = id => container.querySelector(`#${uid}${id}`);
-    if (typeof OrbitReview !== "undefined" && OrbitReview.redesign) OrbitReview.dress($);
+    if (typeof OrbitNight !== "undefined" && OrbitNight.redesign) OrbitNight.dress($);
     const el = { root: $("root"), shadow: $("shadow"), body: $("body"), head: $("head"), fwL: $("fwL"), fwR: $("fwR"), hwL: $("hwL"), hwR: $("hwR"),
       eyes: $("eyes"), eyeL: $("eyeL"), eyeR: $("eyeR"), happy: $("happy"), sleep: $("sleep"), smile: $("smile"), oh: $("oh"), grin: $("grin"),
       antL: $("antL"), antLs: $("antLs"), antR: $("antR"), antRs: $("antRs"), tipL: $("tipL"), tipR: $("tipR"), tail: $("tail"),

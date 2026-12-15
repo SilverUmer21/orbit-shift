@@ -3,7 +3,7 @@
 (() => {
   const url = new URL('airmail.mp3', document.currentScript.src);
   let bus, pending;
-  OrbitReview.music = (context, flying, muted) => {
+  OrbitNight.music = (context, flying, muted) => {
     if (!context || (muted && !bus)) return;
     if (!bus) {
       bus = context.createGain();

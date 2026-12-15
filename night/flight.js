@@ -1,5 +1,5 @@
-// The Night Post review art. All coordinates in the courier rig are in its 160 × 172 viewBox.
-OrbitReview.dress = part => {
+// The Night Post art. All coordinates in the courier rig are in its 160 × 172 viewBox.
+OrbitNight.dress = part => {
   for (const [suffix, flip] of [['L',''],['R','translate(160 0) scale(-1 1)']]) {
     part('fw'+suffix).innerHTML = `<g transform="${flip}">
       <path fill="#063437" d="M75 84 30 96 9 82 2 42 12 33 48 45Z"/>
@@ -52,7 +52,7 @@ OrbitReview.dress = part => {
   }
 };
 
-OrbitReview.drawGate = (gate,time,palette) => {
+OrbitNight.drawGate = (gate,time,palette) => {
   const half = gate.opening/2;
   const start = gate.gap+half, end = gate.gap+TAU-half;
   const r = gate.radius;
@@ -103,7 +103,7 @@ OrbitReview.drawGate = (gate,time,palette) => {
   ctx.restore();
 };
 
-OrbitReview.home = (time,palette) => {
+OrbitNight.home = (time,palette) => {
   const x=width*.64, y=height*.46, radius=Math.min(width*.204,height*.106);
   const r=radius*1.54;
   ctx.save();
@@ -126,8 +126,8 @@ OrbitReview.home = (time,palette) => {
   return {x:px,y:py};
 };
 
-OrbitReview.setup = () => {
-  OrbitReview.post();
+OrbitNight.setup = () => {
+  OrbitNight.post();
   ui.mailTabs.after(ui.lanterns);
   ui.lanterns.removeAttribute('aria-hidden');
   ui.lanterns.setAttribute('role','button');
@@ -144,7 +144,7 @@ OrbitReview.setup = () => {
   ui.results.querySelector('.result-head').after(courier);
   const rig=OrbitPip.create(courier);
   let shown=false;
-  OrbitReview.tick=dt=>{
+  OrbitNight.tick=dt=>{
     const visible=!ui.results.hidden && ui.rewardSeal.hidden && state.runType==='campaign' && !state.practice;
     courier.hidden=!visible;
     if (visible) {
@@ -166,7 +166,7 @@ OrbitReview.setup = () => {
     }
     shown=visible;
   };
-  OrbitReview.hud=()=>{
+  OrbitNight.hud=()=>{
     const active=state.runType==='campaign' && state.mode==='run';
     ui.shell.classList.toggle('delivery-run',active);
     if (!active) return;
@@ -179,12 +179,12 @@ OrbitReview.setup = () => {
 
 // Carry the real equipped plane from Pip's satchel into the first orbit.
 let handoff;
-OrbitReview.launch = source => {
+OrbitNight.launch = source => {
   const box=source.getBoundingClientRect(), screen=canvas.getBoundingClientRect();
   if (state.reducedEffects || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   handoff={x:box.left-screen.left+box.width*.52,y:box.top-screen.top+box.height*.56,start:performance.now()};
 };
-OrbitReview.launching = (point,time,palette) => {
+OrbitNight.launching = (point,time,palette) => {
   if (!handoff) return false;
   const t=Math.max(0,(performance.now()-handoff.start)/420);
   if(t>=1 || !guide) { handoff=null; return false; }

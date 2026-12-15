@@ -1,6 +1,6 @@
 # Orbit Shift — Game Design Document
 
-Living document for the **Complete Remake** (`complete-remake-orbit-shift` branch). Read this before every work session and update it whenever something is built, decided or found.
+Living document for the **Night Post** game on `main`. Read this before every work session and update it whenever something is built, decided or found.
 
 Last updated: 2026-10-24
 
@@ -385,7 +385,7 @@ Validation: original gameplay/progression suite at 390×844, 320×568, 430×932;
 
 ## Night Post flight review · December 12, 2026
 
-The first review covers Home → First Light → Results. Serve the repository root on port 3000 and visit /review.html. The default entry point and Android distribution retain the existing game. Selecting Original or Redesign loads a fresh game in memory with gameplay seed 991. Tonight's Letter keeps its own daily seed. Back restores the switcher after Full screen.
+The first review covers Home → First Light → Results. Serve the repository root on port 3000 and visit /review.html. At the start of the review the default entry point and Android distribution retained the existing game. Selecting Original or Redesign loads a fresh game in memory with gameplay seed 991. Tonight's Letter keeps its own daily seed. Back restores the switcher after Full screen.
 
 - The courier keeps the original rig, with a new large folded cap, wing markings and face proportions. Pip opens Mailbag. Lanterns live in Tonight and Ascension lives in Islands. The original gliders and planet drawings remain intact.
 - The campaign shows progress and goals. Cream folds bound the gap, gold lines mark optional Perfect edges, and paired chevrons show where a rotating or clipped opening will land. Heat folds signal acceleration. Predicted angles use the same travel calculation as gate crossings.
@@ -405,10 +405,16 @@ The published features of [Alto’s Odyssey](https://apps.apple.com/us/app/altos
 
 Airmail is an original 48-second loop in 6/8. It begins after interaction, uses the existing sound setting and softens in menus. To regenerate it, run python scripts/airmail.py from the project root with NumPy, SciPy and FFmpeg installed. It writes the WAV one directory above the project and the compressed loop in night/.
 
-Before release, check tap comfort, music balance and legibility on a physical phone. The review leaves the production entry point and save data alone.
+Before release, check tap comfort, music balance and legibility on a physical phone. The comparison continues to use disposable save data.
 
 ## Cosmic Islands art direction
 
 The published screenshots for [Monument Valley 2](https://apps.apple.com/us/app/monument-valley-2/id1187265767) use scale and light to emphasize a single landmark. [Paper Trail](https://apps.apple.com/us/app/paper-trail-netflix/id1668440872) uses folds and paths to show how spaces connect. [Townscaper](https://apps.apple.com/us/app/townscaper/id1549531491) gives buildings character through rooflines and windows.
 
 In Orbit Shift, a mail pennant and a single path give the lotus scale. Each Bloom clear adds a flower. Each Ember clear lights a kiln window. The stairs and one uninterrupted orbit frame the eclipse. Void stays unavailable. The small Home icon keeps the original postal outpost.
+
+## Official Night Post build
+
+The default web game and Android web assets now include Night Post, Pip, Airmail and the restored islands. Only review.html uses the comparison storage shim and fixed route seed. Campaign and daily scores continue contributing to global unlocks. Ascension now tracks a separate personal best. Legacy saves have no per-mode history, so their global records stay intact and the first new endless run establishes the Ascension record.
+
+The official build excludes the standalone rhythm experiment. Test releases with npm run android:sync, node tests/android-release.cjs and python tests/official.py against a local server. The browser tests cover four portrait sizes, legacy save loading and audio requests. They do not measure physical Android latency.

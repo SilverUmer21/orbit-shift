@@ -4,13 +4,15 @@ A dependency-free mobile Canvas arcade journey with authored Luminous Papercut w
 
 Version 1 adds a four-level Bloom chapter to the Cosmic Islands campaign. **First Light**, **Pollen Path**, **Tangled Orbit**, and **Crown of Petals** grow from a 45-second introduction into a 75-second Budkeeper finale. The island visibly restores after each clear, while the original continuous journey remains available as Ascension.
 
-The approved Bloom chapter and Ember's Kindling level are on `main`. The `ember-chapter` review branch completes Ember with Cinder Step, Furnace Heart, and Solar Forge. Void remains deferred.
+The default game at `index.html` includes Night Post, Pip, the Airmail score, all four Bloom and four Ember levels, and Ascension. Void is a preview. Tap Islands on Home to choose a chapter or start Ascension.
+
+Run `python -m http.server 3000` at the repository root. Open `http://localhost:3000/` for normal saved play. The separate `review.html` comparison uses disposable progress. Run `npm run build:www` after installing dependencies to prepare the Android web assets. With the server running, use `python tests/official.py` to check both entry points in Chromium with Playwright.
 
 ## Kindling review build
 
 Complete Crown of Petals with any rating to unlock Ember. Kindling is a 60-second introduction with ten gates, six fragment opportunities, and a two-perfect rating target. Gates 3, 5, 7, and 9 carry heat pulses; each is followed by a wide top/bottom recovery gate. There are no paired gates, hazards, or guardian in Kindling.
 
-Heat gates start at 75% of base speed, show bright inward paper folds during warm-up, smoothly accelerate, then hold 125%. Fever slows both the cue and movement. The Ember furnace and chapter palette do not overwrite the equipped ship or saved palette. First completion lights the furnace and grants 15 spendable stars once. Bloom has 12 available rating stars, Ember has 3, and the combined total is 15.
+Heat gates start at 75% of base speed, show bright inward paper folds during warm-up, smoothly accelerate, then hold 125%. Fever slows both the cue and movement. The Ember furnace and chapter palette do not overwrite the equipped ship or saved palette. First completion lights the furnace and grants 15 spendable stars once. The two chapters offer 24 rating stars in total.
 
 Open `http://127.0.0.1:3000/tests/visual.html` for the isolated review build. It starts a playable Kindling run using disposable progress, so completing Bloom is unnecessary for review and real saves are untouched. The scene selector includes heat warnings, the Ember chapter, results, and the map. Use Play Kindling to restart the review run. Preview progress survives menu navigation, but resets when the preview page reloads.
 
@@ -20,7 +22,7 @@ Open `http://127.0.0.1:3000/tests/visual.html` for the isolated review build. It
 - Furnace Heart: 70 seconds of rotating heat gates with one telegraphed hazard; three perfects.
 - Solar Forge: 80 seconds ending in a paired-band Forge guardian; three perfects.
 
-Each offers six fragments with an objective of three. Complete the preceding level with any rating to unlock the next. Existing 15-star first-clear rewards, fever, shield, saves, and World Awakening are preserved. Bloom and Ember each offer 12 rating stars, 24 combined. Use the isolated visual lab's new level scenes to review without changing real progress. Do not merge this chapter before review.
+Each offers six fragments with an objective of three. Complete the preceding level with any rating to unlock the next. Existing 15-star first-clear rewards, fever, shield, saves, and World Awakening are preserved. Bloom and Ember each offer 12 rating stars, 24 combined. Use the isolated visual lab's new level scenes to review without changing real progress.
 
 ## World Awakening review
 
@@ -77,7 +79,7 @@ Five perfects charge fever even with ordinary passes between them. Fever lasts s
 
 ## Verification
 
-Run `node tests/ascension-timing.cjs` for deterministic movement, pickup, fever, reward, legacy-save, and shared-route checks. Optional arguments select a seed and logical phone width, for example `node tests/ascension-timing.cjs 991 320`. The tests follow planned reversal inputs through all five playable levels and 120 seconds of Ascension at 20/30/60/120 FPS without collision immunity in the route checks. Kindling checks include all ten gates resolving before completion, forced fever activation/expiration during pulses, recovery gates, chapter access, palette restoration, version-4 save migration, and repeat rewards.
+Run `node tests/ascension-timing.cjs` for deterministic movement, pickup, fever, reward, legacy-save, and shared-route checks. Optional arguments select a seed and logical phone width, for example `node tests/ascension-timing.cjs 991 320`. The tests follow planned reversal inputs through all eight playable levels and 120 seconds of Ascension at 20/30/60/120 FPS without collision immunity in the route checks. Kindling checks include all ten gates resolving before completion, forced fever activation/expiration during pulses, recovery gates, chapter access, palette restoration, version-4 save migration, and repeat rewards.
 
 Open `http://127.0.0.1:3000/tests/visual.html` for isolated 320x568, 390x844, and 430x932 previews. Its iframe uses a disposable in-memory save and cannot overwrite real player progress. Previous Bloom/Ascension normal, fever, and guardian drawing measured approximately 0.8-0.9 ms median / 5.5-5.8 ms p95 CPU submission locally at 220 particles. These measurements exclude GPU completion, do not cover the new Ember art, and do not establish phone frame rates. Validate completion rates and comfort with real players before further balance changes.
 
